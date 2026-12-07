@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LyceoCARES · Admin console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F0E6}
+a{color:#2F5947}a:hover{color:#1F3D31}
+.ad{--cream:#F6F0E6;--paper:#FFFCF7;--sage:#A9C3A4;--leaf:#6F9B73;--forest:#2F5947;--deep:#1F3D31;--honey:#EBD08E;--mist:#DCE8D7;--muted:#55675C;--line:rgba(47,89,71,.18);--hover:rgba(169,195,164,.16);--grid:rgba(47,89,71,.12);--mark:#2F5947;min-height:100vh;display:flex;flex-wrap:wrap;align-items:stretch;background:var(--cream);color:var(--forest);font-family:Inter,system-ui,sans-serif;font-size:14.5px;line-height:1.5}
+.ad *{box-sizing:border-box}
+.ad :focus-visible{outline:3px solid #C9A040;outline-offset:2px}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes gradshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.side{flex:0 0 248px;background:#17302A;color:#E6EDE3;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px;text-decoration:none;color:#FFFCF7}
+.brand:hover{color:#FFF}
+.logo{width:40px;height:40px;border-radius:13px;background:#EBD08E;display:flex;align-items:center;justify-content:center;flex:none}
+.brand b{font-family:Lora,serif;font-weight:600;font-size:20px;display:block;line-height:1.05}
+.brand small{font-size:11px;color:#B9CDB5;letter-spacing:.08em;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nlabel{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8FA98C;padding:6px 12px}
+.tab{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:999px;border:0;background:transparent;text-decoration:none;color:#E6EDE3;font:500 14.5px Inter,sans-serif;min-height:44px;white-space:nowrap;cursor:pointer;text-align:left;transition:background .2s ease}
+.tab:hover{background:rgba(255,252,247,.08);color:#FFF}
+.tab.on{background:var(--honey);color:var(--deep)}
+.tab .cnt{margin-left:auto;font-size:12px;font-weight:700;background:rgba(255,252,247,.14);border-radius:999px;padding:1px 8px}
+.tab.on .cnt{background:rgba(31,61,49,.14)}
+.privacy{margin-top:auto;background:rgba(255,252,247,.06);border:1px dashed rgba(255,252,247,.25);border-radius:18px;padding:14px;font-size:12.5px;color:#CFDCCB;display:flex;gap:10px}
+.main{flex:999 1 600px;min-width:0;padding:22px 32px 40px;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{margin:0;font-family:Lora,serif;font-weight:400;font-size:34px;line-height:1.1}
+.top h1 em{color:var(--leaf)}
+.top .sub{color:var(--muted);font-size:13.5px}
+.grow{flex:1}
+.icbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icbtn:hover{background:var(--hover)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;padding:9px 16px;min-height:42px;font:600 13.5px Inter,sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s ease,background .2s ease;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.b-forest{background:var(--forest);color:var(--paper)}
+.b-forest:hover{background:linear-gradient(120deg,#1F3D31,#4F7A58,#7FA882,#2F5947,#1F3D31);background-size:300% 300%;animation:gradshift 4s ease-in-out infinite;color:var(--paper)}
+.b-honey{background:var(--honey);color:var(--deep)}
+.b-line{background:transparent;color:inherit;border:1.5px solid var(--line)}
+.b-line:hover{background:var(--hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.pane{animation:panein .3s ease-out}
+@keyframes panein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.sec{margin:0 0 12px;font-family:Lora,serif;font-weight:500;font-size:24px;display:flex;align-items:center;gap:10px}
+.note{font-size:12.5px;color:var(--muted)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:24px;overflow:hidden;margin-bottom:24px}
+.kpi{padding:18px 22px;display:flex;flex-direction:column;gap:2px}
+.kpi small{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.85}
+.kpi b{font-family:Lora,serif;font-weight:500;font-size:36px;line-height:1.1}
+.kpi span{font-size:12.5px;opacity:.85}
+.k1{background:var(--deep);color:var(--paper)}.k2{background:var(--honey);color:var(--deep)}.k3{background:var(--sage);color:var(--deep)}.k4{background:var(--mist);color:var(--deep)}
+/* charts */
+.charts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;margin-bottom:24px}
+.chart{border-top:1.5px solid var(--line);padding-top:14px;position:relative}
+.chart h3{margin:0;font-family:Lora,serif;font-weight:500;font-size:19px}
+.chart .cs{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.plot{position:relative}
+.plot svg{width:100%;height:auto;display:block;overflow:visible}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{fill:var(--muted);font-size:11px;font-family:Inter,sans-serif}
+.ln{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ar{fill:var(--mark);opacity:.08}
+.pt{fill:var(--mark);stroke:var(--cream);stroke-width:2}
+.pt.hl{r:6}
+.xh{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.ov{position:absolute;inset:0;pointer-events:none}
+.ptb{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;cursor:crosshair;pointer-events:auto;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.ptb i{width:9px;height:9px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 2px var(--cream);transition:transform .15s ease}
+.ptb.on i{transform:scale(1.45)}
+.tip{position:absolute;top:0;transform:translate(-50%,-110%);background:var(--deep);color:#FFFCF7;border-radius:12px;padding:7px 11px;font-size:12.5px;white-space:nowrap;pointer-events:none;box-shadow:0 10px 24px rgba(18,38,30,.25);animation:tipin .15s ease-out}
+.tip b{font-family:Lora,serif;font-size:16px;font-weight:500;margin-right:4px}
+@keyframes tipin{from{opacity:0}to{opacity:1}}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hb{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13.5px;border-radius:10px;padding:4px 6px;cursor:default;transition:background .2s ease;position:relative}
+.hb:hover,.hb.hl{background:var(--hover)}
+.hb .track{height:18px;border-radius:0 4px 4px 0;position:relative}
+.hb .fill{position:absolute;left:0;top:0;bottom:0;background:var(--mark);border-radius:0 4px 4px 0;transition:width .6s ease}
+.hb .v{font-weight:600;text-align:right}
+.hb .share{position:absolute;right:56px;top:-26px;background:var(--deep);color:#FFFCF7;border-radius:10px;padding:4px 9px;font-size:12px;white-space:nowrap;animation:tipin .15s ease-out}
+.tview{display:flex;justify-content:flex-end;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.fresh td{animation:fresh 1.2s ease-out}
+@keyframes fresh{from{background:rgba(235,208,142,.4)}to{background:transparent}}
+.attn{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.attn li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1.5px solid var(--line)}
+.attn .ico{width:34px;height:34px;border-radius:50%;background:var(--honey);color:var(--deep);display:flex;align-items:center;justify-content:center;flex:none}
+.attn button{margin-left:auto}
+/* toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.search{position:relative}
+.search input{height:42px;width:260px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;padding:0 16px 0 40px;font:500 14px Inter,sans-serif;outline:none}
+.search .ic{position:absolute;left:14px;top:12px;color:var(--muted)}
+.choice{border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 14px;min-height:40px;font:500 13.5px Inter,sans-serif;cursor:pointer}
+.choice.on{border-color:transparent;color:#FFFCF7;background:linear-gradient(120deg,#1F3D31,#4F7A58,#7FA882,#2F5947,#1F3D31);background-size:300% 300%;animation:gradshift 4s ease-in-out infinite}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Lora,serif;font-weight:600;font-size:13px;flex:none;background:var(--mist);color:#1F3D31}
+.who b{display:block;font-weight:600}
+.who small{display:block;font-size:12px;color:var(--muted)}
+.sel{min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;padding:6px 10px;font:500 13.5px Inter,sans-serif}
+.sel option{color:#1F3D31}
+.sw{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;color:inherit;font:500 13px Inter,sans-serif;cursor:pointer;min-height:40px;padding:0}
+.sw i{width:40px;height:24px;border-radius:999px;background:rgba(47,89,71,.22);position:relative;flex:none;transition:background .3s ease}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFCF7;transition:transform .3s cubic-bezier(.34,1.3,.5,1)}
+.sw.on i{background:var(--leaf)}
+.sw.on i::after{transform:translateX(16px)}
+.role{display:inline-flex;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.r-Student{background:var(--mist);color:#1F3D31}.r-Counselor{background:var(--honey);color:#1F3D31}.r-Admin{background:var(--deep);color:#FFFCF7}
+.addrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;background:var(--mist);border-radius:18px;padding:14px;margin-bottom:12px;animation:panein .3s ease-out}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:12px;font-weight:600}
+.f input,.f select,.f textarea{min-height:40px;border-radius:10px;border:1.5px solid rgba(31,61,49,.25);background:rgba(255,252,247,.75);color:#1F3D31;padding:8px 10px;font:500 14px Inter,sans-serif;outline:none;width:100%}
+.f textarea{min-height:110px;resize:vertical}
+.warn{display:flex;align-items:center;gap:12px;background:var(--honey);color:var(--deep);border-radius:18px;padding:12px 16px;margin-bottom:14px;font-weight:500;animation:panein .3s ease-out}
+.okb{display:flex;align-items:center;gap:12px;background:#D7EBD1;color:#1F3D31;border-radius:18px;padding:12px 16px;margin-bottom:14px;font-weight:500}
+.cover{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.step button{width:36px;height:36px;border:0;background:transparent;color:inherit;font:700 16px Inter,sans-serif;cursor:pointer}
+.step button:hover{background:var(--hover)}
+.step span{min-width:44px;text-align:center;font-weight:600}
+.minibar{height:7px;border-radius:999px;background:var(--hover);overflow:hidden;width:120px}
+.minibar i{display:block;height:100%;background:var(--mark);border-radius:999px;transition:width .5s ease}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.prevcard{border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:background .4s ease}
+.prevcard.pinned{background:var(--honey);color:var(--deep)}
+.prevcard.plain{background:var(--mist);color:var(--deep)}
+.prevcard small{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.prevcard h4{margin:0;font-family:Lora,serif;font-weight:400;font-size:26px;line-height:1.15}
+.prevcard p{margin:0}
+.strip{border-radius:12px;background:var(--honey);color:var(--deep);padding:8px 12px;font-size:13px;margin-top:10px}
+.pill{display:inline-flex;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--hover)}
+.pill.pin{background:var(--honey);color:var(--deep)}
+.pill.draft{background:#ECE7DF;color:#5D5A55}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:120px 170px minmax(0,1fr) 110px;gap:12px;padding:12px 6px;border-top:1.5px solid var(--line);align-items:center;font-size:13.5px}
+.log li.fresh{animation:fresh 1.2s ease-out}
+.log .t{color:var(--muted);font-size:12.5px}
+.log .kind{justify-self:end}
+.toast{position:fixed;right:22px;bottom:22px;z-index:60;background:var(--deep);color:#FFFCF7;border-radius:18px;padding:12px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 20px 44px rgba(18,38,30,.3);animation:toast .35s cubic-bezier(.33,0,.2,1)}
+@keyframes toast{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+/* dark */
+.dark{--cream:#13221B;--mist:#1F372C;--muted:#A9BBA6;--line:rgba(255,252,247,.14);--hover:rgba(255,252,247,.07);--grid:rgba(255,252,247,.1);--mark:#A9C3A4;color:#DDE7DA}
+.dark .k2{background:#4A4128;color:#F3E7C4}.dark .k3{background:#2E4A3B;color:#E6EDE3}.dark .k4{background:#1F372C;color:#E6EDE3}
+.dark .f input,.dark .f select,.dark .f textarea{background:rgba(255,252,247,.06);color:#E6EDE3;border-color:rgba(255,252,247,.2)}
+.dark .addrow{color:#E6EDE3}.dark .prevcard.plain{color:#E6EDE3}.dark .prevcard.pinned{background:#4A4128;color:#F3E7C4}.dark .strip{background:#4A4128;color:#F3E7C4}
+.dark .r-Student{background:#1F372C;color:#E6EDE3}.dark .r-Counselor{background:#4A4128;color:#F3E7C4}.dark .r-Admin{background:#A9C3A4;color:#13221B}
+.dark .sw i{background:rgba(255,252,247,.2)}
+.dark .warn{background:#4A4128;color:#F3E7C4}.dark .okb{background:#2E4A3B;color:#E6EDE3}
+.dark .attn .ico{background:#4A4128;color:#F3E7C4}
+@media (prefers-reduced-motion: reduce){.ad *,.ad *::before,.ad *::after{animation:none!important;transition:none!important}}
+@media (max-width:1180px){.charts,.two,.comp{grid-template-columns:minmax(0,1fr)}.addrow{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+.side{flex:1 1 100%;padding:14px 16px;gap:12px}.side .nav{flex-direction:row;overflow-x:auto;margin:0 -16px;padding:0 16px}.nlabel,.privacy{display:none}.tab{width:auto}
+.main{padding:16px}.top h1{font-size:28px}.kpis{grid-template-columns:1fr 1fr}.search input{width:100%}.search{flex:1 1 100%}
+.tablewrap{overflow-x:auto}
+.log li{grid-template-columns:1fr;gap:2px}.log .kind{justify-self:start}
+.addrow{grid-template-columns:1fr}
+}
+
+/* ===== Round 1: secure staff accounts + closures ===== */
+@keyframes r1pop{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
+.secnote{grid-column:1 / -1;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FFF6DE;color:#4A3A10;font-size:13px;box-shadow:inset 0 0 0 1.5px #E3C77A}
+.secnote ul{margin:4px 0 0;padding-left:18px}
+.veil{position:fixed;inset:0;z-index:90;background:rgba(18,38,30,.5);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;animation:r1pop .25s ease}
+.modal{width:min(460px,100%);background:#FFFCF7;color:#1F3D31;border-radius:26px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px;animation:r1pop .35s cubic-bezier(.34,1.3,.5,1)}
+.modal h3{margin:0;font-family:Lora,serif;font-weight:500;font-size:23px}
+.modal p{margin:0;font-size:14px;color:#55675C}
+.modal .row{display:flex;gap:10px;flex-wrap:wrap}
+.invite{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#EEF3EA;border:1.5px dashed #6F9B73;margin-bottom:12px;animation:r1pop .3s ease}
+.invite code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#FFFCF7;padding:6px 10px;border-radius:10px;word-break:break-all}
+.closures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;background:var(--mist);border-radius:18px;padding:14px;margin:10px 0 12px}
+.dark .modal{background:#1B3128;color:#E6EDE3}.dark .modal p{color:#CFDCCB}.dark .invite{background:#24402F}.dark .invite code{background:#13221B;color:#E6EDE3}
+@media (max-width:1180px){.closures{grid-template-columns:1fr 1fr}}
+
+/* interpolated text always looks like its parent (fixes tiny numbers in stat cards) */
+span.sc-interp{font-size:inherit!important;color:inherit!important;opacity:1!important;letter-spacing:inherit!important;text-transform:inherit!important;font-weight:inherit!important;font-family:inherit!important;font-style:inherit!important;line-height:inherit!important;position:static!important;animation:none!important;transform:none!important;display:inline!important;margin:0!important;padding:0!important}
+.stunote .lock{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:8px}
+</style>
+</helmet>
+<div class="ad {{rootCls}}">
+<aside class="side">
+<a class="brand" href="Main.dc.html"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" fill="#1F3D31"></path></svg></span><span><b>GTC Admin</b><small>LyceoCARES console</small></span></a>
+<nav class="nav" aria-label="Admin">
+<span class="nlabel">Manage</span>
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button type="button" class="{{t.cls}}" aria-current="{{t.cur}}" onClick="{{t.pick}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}"></path></svg>{{t.name}}<sc-if value="{{t.hasCnt}}" hint-placeholder-val="{{ false }}"><span class="cnt">{{t.cnt}}</span></sc-if></button></sc-for>
+<span class="nlabel">Go to</span>
+<a class="tab" href="Counselor.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>CARES Desk</a>
+<a class="tab" href="StatusBoard.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M8 14h3M8 17h6"></path></svg>StatusBoard</a>
+<a class="tab" href="Login.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"></path></svg>Log out</a>
+</nav>
+<div class="privacy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span>Session notes are private to counselors. Admin accounts can't open them.</span></div>
+</aside>
+
+<main class="main">
+<div class="top">
+<div><h1>{{pageTitle}} <em>{{pageEm}}</em></h1><span class="sub">{{dateText}} · signed in as GTC Admin (sample)</span></div>
+<span class="grow"></span>
+<button type="button" class="icbtn" aria-label="Switch light or dark theme" onClick="{{toggleTheme}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
+</div>
+
+<sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}">
+<section class="pane" aria-label="Overview">
+<div class="kpis">
+<div class="kpi k1"><small>Requests this month</small><b>312</b><span>Up 12% from October</span></div>
+<div class="kpi k2"><small>Pending now</small><b>14</b><span>3 waiting over 2 days</span></div>
+<div class="kpi k3"><small>Approval rate</small><b>91%</b><span>Of reviewed requests</span></div>
+<div class="kpi k4"><small>Median review time</small><b>6 h</b><span>Office hours only</span></div>
+</div>
+<div class="charts">
+<div class="chart">
+<h3>Requests per week</h3><p class="cs">All services · last 8 weeks · hover a point</p>
+<sc-if value="{{showCharts}}" hint-placeholder-val="{{ true }}">
+<div class="plot" onMouseLeave="{{clearHover}}">
+<svg viewBox="0 0 600 230" role="img" aria-label="Line chart of weekly requests, rising from 24 to 58 over 8 weeks">
+<line class="gl" x1="40" y1="190" x2="590" y2="190"></line><line class="gl" x1="40" y1="137" x2="590" y2="137"></line><line class="gl" x1="40" y1="83" x2="590" y2="83"></line><line class="gl" x1="40" y1="30" x2="590" y2="30"></line>
+<text class="ax" x="30" y="194" text-anchor="end">0</text><text class="ax" x="30" y="141" text-anchor="end">20</text><text class="ax" x="30" y="87" text-anchor="end">40</text><text class="ax" x="30" y="34" text-anchor="end">60</text>
+<path class="ar" d="{{areaD}}"></path>
+<path class="ln" d="{{lineD}}"></path>
+<line class="xh" x1="{{hx}}" y1="24" x2="{{hx}}" y2="190" style="opacity: {{xhOp}}"></line>
+<text class="ax" x="70" y="212" text-anchor="middle">Sep 21</text><text class="ax" x="141.4" y="212" text-anchor="middle">Sep 28</text><text class="ax" x="212.9" y="212" text-anchor="middle">Oct 5</text><text class="ax" x="284.3" y="212" text-anchor="middle">Oct 12</text><text class="ax" x="355.7" y="212" text-anchor="middle">Oct 19</text><text class="ax" x="427.1" y="212" text-anchor="middle">Oct 26</text><text class="ax" x="498.6" y="212" text-anchor="middle">Nov 2</text><text class="ax" x="570" y="212" text-anchor="middle">Nov 9</text>
+</svg>
+<div class="ov"><sc-for list="{{pts}}" as="p" hint-placeholder-count="8"><button type="button" class="{{p.cls}}" style="left: {{p.l}}; top: {{p.t}}" aria-label="Week of {{p.lab}}: {{p.v}} requests" onMouseEnter="{{p.hover}}" onFocus="{{p.hover}}" onBlur="{{clearHover}}"><i></i></button></sc-for></div>
+<sc-if value="{{hasHover}}" hint-placeholder-val="{{ false }}"><span class="tip" style="left: {{tipLeft}}; top: {{tipTop}}"><b>{{tipV}}</b>requests · week of {{tipL}}</span></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{showTable}}" hint-placeholder-val="{{ false }}"><table><thead><tr><th>Week of</th><th>Requests</th></tr></thead><tbody><sc-for list="{{pts}}" as="p" hint-placeholder-count="8"><tr><td>{{p.lab}}</td><td>{{p.v}}</td></tr></sc-for></tbody></table></sc-if>
+</div>
+<div class="chart">
+<h3>Requests by service</h3><p class="cs">This month · 312 total</p>
+<sc-if value="{{showCharts}}" hint-placeholder-val="{{ true }}">
+<div class="hbars">
+<sc-for list="{{svcBars}}" as="b" hint-placeholder-count="4"><div class="{{b.cls}}" onMouseEnter="{{b.hover}}" onMouseLeave="{{clearBar}}"><span>{{b.name}}</span><span class="track"><span class="fill" style="width: {{b.w}}"></span></span><span class="v">{{b.v}}</span><sc-if value="{{b.on}}" hint-placeholder-val="{{ false }}"><span class="share">{{b.share}} of all requests</span></sc-if></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showTable}}" hint-placeholder-val="{{ false }}"><table><thead><tr><th>Service</th><th>Requests</th><th>Share</th></tr></thead><tbody><sc-for list="{{svcBars}}" as="b" hint-placeholder-count="4"><tr><td>{{b.name}}</td><td>{{b.v}}</td><td>{{b.share}}</td></tr></sc-for></tbody></table></sc-if>
+<div class="tview"><button type="button" class="btn b-line" onClick="{{toggleTable}}">{{tableBtn}}</button></div>
+</div>
+</div>
+<h2 class="sec">Needs attention</h2>
+<ul class="attn">
+<li><span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span><b>3 requests waiting over 2 days</b><br><span class="note">Mostly CBA and COE counseling</span></span><a class="btn b-line" href="Counselor.dc.html">Open queue</a></li>
+<li><span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6M10 4v5L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-10V4"></path></svg></span><span><b>Testing batch on Nov 19 is {{batchPct}} full</b><br><span class="note">Consider opening another batch</span></span><button type="button" class="btn b-line" onClick="{{goServices}}">Manage slots</button></li>
+<li><span class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg></span><span><b>{{coverageMsg}}</b><br><span class="note">College-to-counselor assignments</span></span><button type="button" class="btn b-line" onClick="{{goCounselors}}">Review</button></li>
+</ul>
+<p class="note" style="margin-top: 14px">All figures are sample data for the CSCN02C prototype.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isAccounts}}" hint-placeholder-val="{{ false }}">
+<section class="pane" aria-label="Accounts">
+<div class="toolbar">
+<label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input type="search" placeholder="Search name or email" aria-label="Search accounts" value="{{aq}}" onChange="{{setAq}}"></label>
+<sc-for list="{{roleChips}}" as="c" hint-placeholder-count="4"><button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.name}}</button></sc-for>
+<span class="grow"></span>
+<button type="button" class="btn b-forest" onClick="{{toggleAdd}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add account</button>
+</div>
+<sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+<div class="addrow">
+<div class="f"><label for="n-name">Full name</label><input id="n-name" type="text" value="{{na.name}}" onChange="{{setNaName}}"></div>
+<div class="f"><label for="n-email">Email</label><input id="n-email" type="email" placeholder="name@example.edu" value="{{na.email}}" onChange="{{setNaEmail}}"></div>
+<div class="f"><label for="n-role">Role</label><select id="n-role" value="{{na.role}}" onChange="{{setNaRole}}"><option value="Student">Student</option><option value="Counselor">Counselor</option><option value="Admin">Admin</option></select></div>
+<div class="f"><label for="n-col">College</label><select id="n-col" value="{{na.col}}" onChange="{{setNaCol}}"><option value="CCS">CCS</option><option value="CITHM">CITHM</option><option value="CBA">CBA</option><option value="COE">COE</option><option value="CAS">CAS</option><option value="CON">CON</option><option value="GTC">GTC staff</option></select></div>
+<button type="button" class="btn b-forest" disabled="{{naBad}}" onClick="{{addAccount}}">{{createLabel}}</button>
+<sc-if value="{{naStaff}}" hint-placeholder-val="{{ false }}"><div class="secnote"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"></path></svg><div><b>Staff accounts are created securely.</b><ul><li>You confirm with your own password and 2-step code first.</li><li>The new staff member gets a one-time invite link that expires in 24 hours. No password is ever shown or emailed.</li><li>They must set a strong password and turn on 2-step verification on first login.</li><li>Every step is saved in the Activity log.</li></ul></div></div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{hasInvite}}" hint-placeholder-val="{{ false }}"><div class="invite" role="status"><b>Invite ready for {{invite.email}} ({{invite.role}})</b><code>{{invite.link}}</code><span class="note">One-time link · expires in 24 hours · 2-step verification required on first login. Share it only through the official school email.</span><button type="button" class="btn b-ghost" style="align-self: flex-start" onClick="{{closeInvite}}">Done</button></div></sc-if>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Name</th><th>Role</th><th>College</th><th>Last active</th><th>Status</th><th></th></tr></thead>
+<tbody>
+<sc-for list="{{accounts}}" as="u" hint-placeholder-count="8">
+<tr class="{{u.rowCls}}">
+<td><div class="who"><span class="av">{{u.ini}}</span><span><b>{{u.name}}</b><small>{{u.email}}</small></span></div></td>
+<td><label style="position: absolute; left: -9999px" for="{{u.rid}}">Role for {{u.name}}</label><select id="{{u.rid}}" class="sel" value="{{u.role}}" onChange="{{u.setRole}}"><option value="Student">Student</option><option value="Counselor">Counselor</option><option value="Admin">Admin</option></select></td>
+<td>{{u.col}}</td>
+<td class="note">{{u.last}}</td>
+<td><button type="button" class="{{u.swCls}}" role="switch" aria-checked="{{u.activeAria}}" aria-label="Account active for {{u.name}}" onClick="{{u.toggle}}"><i></i>{{u.statusText}}</button></td>
+<td style="text-align: right"><button type="button" class="btn b-line" onClick="{{u.reset}}">Reset password</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{noAccounts}}" hint-placeholder-val="{{ false }}"><p class="note" style="padding: 20px 0">No accounts match.</p></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{isCounselors}}" hint-placeholder-val="{{ false }}">
+<section class="pane" aria-label="Counselors">
+<sc-if value="{{hasGap}}" hint-placeholder-val="{{ false }}"><div class="warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>{{gapText}}</div></sc-if>
+<sc-if value="{{noGap}}" hint-placeholder-val="{{ true }}"><div class="okb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>Every college has an active counselor.</div></sc-if>
+<div class="two">
+<div>
+<h2 class="sec">Counselors</h2>
+<table><thead><tr><th>Counselor</th><th>Status</th><th>Substitute</th></tr></thead><tbody>
+<sc-for list="{{counselors}}" as="c" hint-placeholder-count="4"><tr><td><div class="who"><span class="av">{{c.ini}}</span><span><b>{{c.name}}</b><small>{{c.week}} sessions this week</small></span></div></td>
+<td><button type="button" class="{{c.swCls}}" role="switch" aria-checked="{{c.dutyAria}}" aria-label="On duty: {{c.name}}" onClick="{{c.toggle}}"><i></i>{{c.dutyText}}</button></td>
+<td><sc-if value="{{c.onLeave}}" hint-placeholder-val="{{ false }}"><label style="position: absolute; left: -9999px" for="{{c.sid}}">Substitute for {{c.name}}</label><select id="{{c.sid}}" class="sel" value="{{c.sub}}" onChange="{{c.setSub}}"><option value="">No substitute</option><sc-for list="{{c.subOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></sc-if><sc-if value="{{c.onDuty}}" hint-placeholder-val="{{ true }}"><span class="cover">—</span></sc-if></td></tr></sc-for>
+</tbody></table>
+</div>
+<div>
+<h2 class="sec">College assignments</h2>
+<table><thead><tr><th>College</th><th>Assigned counselor</th><th>Handled by today</th></tr></thead><tbody>
+<sc-for list="{{mapping}}" as="m" hint-placeholder-count="6"><tr><td><b>{{m.col}}</b></td><td><label style="position: absolute; left: -9999px" for="{{m.mid}}">Counselor for {{m.col}}</label><select id="{{m.mid}}" class="sel" value="{{m.cid}}" onChange="{{m.set}}"><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></td><td class="cover">{{m.handled}}</td></tr></sc-for>
+</tbody></table>
+<p class="note" style="margin-top: 10px">Students are matched to their college's counselor automatically. Substitutes take over while the assigned counselor is on leave.</p>
+</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isServices}}" hint-placeholder-val="{{ false }}">
+<section class="pane" aria-label="Services and slots">
+<h2 class="sec">Services</h2>
+<div class="tablewrap"><table><thead><tr><th>Service</th><th>Open for booking</th><th>Slot length</th><th>Capacity</th><th>Book ahead</th></tr></thead><tbody>
+<sc-for list="{{services}}" as="v" hint-placeholder-count="4"><tr><td><b>{{v.name}}</b><br><span class="note">{{v.kind}}</span></td>
+<td><button type="button" class="{{v.swCls}}" role="switch" aria-checked="{{v.openAria}}" aria-label="Open for booking: {{v.name}}" onClick="{{v.toggle}}"><i></i>{{v.openText}}</button></td>
+<td>{{v.len}}</td>
+<td><span class="step"><button type="button" aria-label="Decrease capacity" onClick="{{v.dec}}">−</button><span>{{v.cap}}</span><button type="button" aria-label="Increase capacity" onClick="{{v.inc}}">+</button></span></td>
+<td class="note">2 hours to 3 weeks</td></tr></sc-for>
+</tbody></table></div>
+<h2 class="sec" style="margin-top: 26px">Closures &amp; holidays</h2>
+<p class="note">Philippine regular holidays and special non-working days are built in. Movable dates (Holy Week, Eid, Chinese New Year) follow the official proclamation. Add GTC closures or school breaks here. Students see a banner on Home a few weeks before.</p>
+<div class="closures"><div class="f"><label for="cl-name">Name</label><input id="cl-name" type="text" placeholder="e.g. Foundation Day" value="{{cl.name}}" onChange="{{setClName}}"></div><div class="f"><label for="cl-date">Date</label><input id="cl-date" type="date" value="{{cl.date}}" onChange="{{setClDate}}"></div><div class="f"><label for="cl-end">Until (optional)</label><input id="cl-end" type="date" value="{{cl.end}}" onChange="{{setClEnd}}"></div><div class="f"><label for="cl-fil">Filipino name (optional)</label><input id="cl-fil" type="text" value="{{cl.fil}}" onChange="{{setClFil}}"></div><button type="button" class="btn b-forest" disabled="{{clBad}}" onClick="{{addClosure}}">Add closure</button></div>
+<table><thead><tr><th>Closure</th><th>Date</th><th>Source</th><th></th></tr></thead><tbody>
+<sc-for list="{{closures}}" as="c" hint-placeholder-count="4"><tr><td><b>{{c.name}}</b></td><td>{{c.when}}</td><td class="note">{{c.src}}</td><td><sc-if value="{{c.custom}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn b-ghost" onClick="{{c.remove}}">Remove</button></sc-if></td></tr></sc-for>
+</tbody></table>
+<h2 class="sec" style="margin-top: 26px">Testing batches</h2>
+<table><thead><tr><th>Batch</th><th>Seats taken</th><th>Capacity</th><th></th></tr></thead><tbody>
+<sc-for list="{{batches}}" as="b" hint-placeholder-count="3"><tr class="{{b.rowCls}}"><td><b>{{b.when}}</b></td><td><span style="display: flex; align-items: center; gap: 10px"><span class="minibar"><i style="width: {{b.pct}}"></i></span>{{b.taken}} / {{b.cap}}</span></td><td><span class="step"><button type="button" aria-label="Decrease seats" onClick="{{b.dec}}">−</button><span>{{b.cap}}</span><button type="button" aria-label="Increase seats" onClick="{{b.inc}}">+</button></span></td><td class="note">{{b.left}} left</td></tr></sc-for>
+</tbody></table>
+<button type="button" class="btn b-forest" style="margin-top: 12px" onClick="{{addBatch}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Open another batch</button>
+</section>
+</sc-if>
+
+<sc-if value="{{isNews}}" hint-placeholder-val="{{ false }}">
+<section class="pane" aria-label="Announcements">
+<div class="comp">
+<div>
+<h2 class="sec">New announcement</h2>
+<div class="f" style="margin-bottom: 10px"><label for="an-title">Title</label><input id="an-title" type="text" value="{{draft.title}}" onChange="{{setDTitle}}"></div>
+<div class="f" style="margin-bottom: 10px"><label for="an-cat">Category</label><select id="an-cat" value="{{draft.cat}}" onChange="{{setDCat}}"><option value="Office">Office</option><option value="Testing">Testing</option><option value="Seminars">Seminars</option><option value="Clearance">Clearance</option><option value="Reminders">Reminders</option></select></div>
+<div class="f" style="margin-bottom: 10px"><label for="an-body">Message</label><textarea id="an-body" value="{{draft.body}}" onChange="{{setDBody}}"></textarea></div>
+<div style="display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px"><button type="button" class="{{pinCls}}" role="switch" aria-checked="{{pinAria}}" onClick="{{togglePin}}"><i></i>Pin as important</button><button type="button" class="{{bannerCls}}" role="switch" aria-checked="{{bannerAria}}" onClick="{{toggleBanner}}"><i></i>Show on Home banner</button></div>
+<button type="button" class="btn b-forest" disabled="{{draftBad}}" onClick="{{publish}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"></path></svg>Publish to Home</button>
+</div>
+<div>
+<h2 class="sec">Preview</h2>
+<div class="{{prevCls}}"><small>{{draft.cat}}{{pinTag}}</small><h4>{{prevTitle}}</h4><p>{{prevBody}}</p></div>
+<sc-if value="{{draft.banner}}" hint-placeholder-val="{{ false }}"><div class="strip"><b>Important:</b> {{prevTitle}}</div></sc-if>
+</div>
+</div>
+<h2 class="sec" style="margin-top: 26px">Published</h2>
+<table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th></th></tr></thead><tbody>
+<sc-for list="{{news}}" as="n" hint-placeholder-count="4"><tr class="{{n.rowCls}}"><td><b>{{n.title}}</b><br><span class="note">{{n.when}}</span></td><td>{{n.cat}}</td><td><span class="{{n.pillCls}}">{{n.state}}</span></td><td style="text-align: right"><button type="button" class="btn b-line" onClick="{{n.toggle}}">{{n.action}}</button></td></tr></sc-for>
+</tbody></table>
+</section>
+</sc-if>
+
+<sc-if value="{{isAudit}}" hint-placeholder-val="{{ false }}">
+<section class="pane" aria-label="Activity log">
+<div class="toolbar"><sc-for list="{{logChips}}" as="c" hint-placeholder-count="5"><button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.name}}</button></sc-for></div>
+<ul class="log"><sc-for list="{{log}}" as="l" hint-placeholder-count="8"><li class="{{l.cls}}"><span class="t">{{l.t}}</span><span><b>{{l.who}}</b></span><span>{{l.what}}</span><span class="kind"><span class="pill">{{l.kind}}</span></span></li></sc-for></ul>
+<p class="note" style="margin-top: 12px">The log records who changed what. It never includes session notes or what students wrote.</p>
+</section>
+</sc-if>
+</main>
+
+<sc-if value="{{confirmStaff}}" hint-placeholder-val="{{ false }}"><div class="veil" onClick="{{cancelStaff}}"><div class="modal" role="dialog" aria-modal="true" aria-label="Confirm it is you" onClick="{{stop}}">
+<h3>Confirm it's you</h3><p>Creating a {{naRoleLower}} account for {{na.email}}. For security, enter your admin password and the 6-digit code from your authenticator app.</p>
+<div class="f"><label for="cf-pw">Your admin password</label><input id="cf-pw" type="password" autocomplete="current-password" value="{{cf.pw}}" onChange="{{setCfPw}}"></div>
+<div class="f"><label for="cf-code">2-step code</label><input id="cf-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 digits" value="{{cf.code}}" onChange="{{setCfCode}}"></div>
+<div class="row"><button type="button" class="btn b-forest" disabled="{{cfBad}}" onClick="{{confirmCreate}}">Create invite</button><button type="button" class="btn b-ghost" onClick="{{cancelStaff}}">Cancel</button></div>
+<p style="font-size: 12px">Demo: any password and any 6 digits work here. The Flask version checks the real hash and code.</p>
+</div></div></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>{{toastText}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    var prefs = {};
+    try { prefs = JSON.parse(window.localStorage.getItem('lyceocares.prefs') || '{}') || {}; } catch (e) { prefs = {}; }
+    this.setState({ theme: prefs.theme === 'dark' ? 'dark' : 'light' });
+  }
+  componentWillUnmount() { clearTimeout(this._toast); }
+  seed() {
+    return {
+      accounts: [
+        { id: 'u1', name: 'Juan Dela Cruz', email: 'juan.delacruz@example.edu', role: 'Student', col: 'CCS', last: '2 min ago', active: true },
+        { id: 'u2', name: 'Sofia Ramos', email: 'sofia.ramos@example.edu', role: 'Student', col: 'CITHM', last: '3 h ago', active: true },
+        { id: 'u3', name: 'Ms. Andrea Santos', email: 'a.santos@example.edu', role: 'Counselor', col: 'GTC', last: 'Online now', active: true },
+        { id: 'u4', name: 'Mr. Paolo Reyes', email: 'p.reyes@example.edu', role: 'Counselor', col: 'GTC', last: '20 min ago', active: true },
+        { id: 'u5', name: 'Ms. Bea Villanueva', email: 'b.villanueva@example.edu', role: 'Counselor', col: 'GTC', last: '6 days ago', active: true },
+        { id: 'u6', name: 'Ms. Carla Dizon', email: 'c.dizon@example.edu', role: 'Counselor', col: 'GTC', last: '1 h ago', active: true },
+        { id: 'u7', name: 'Carlo Mendoza', email: 'carlo.mendoza@example.edu', role: 'Student', col: 'CCS', last: 'Yesterday', active: true },
+        { id: 'u8', name: 'Patricia Cruz', email: 'patricia.cruz@example.edu', role: 'Student', col: 'CITHM', last: 'Yesterday', active: true },
+        { id: 'u9', name: 'Mark Aquino', email: 'mark.aquino@example.edu', role: 'Student', col: 'COE', last: '3 months ago', active: false },
+        { id: 'u10', name: 'GTC Admin', email: 'gtc.admin@example.edu', role: 'Admin', col: 'GTC', last: 'Online now', active: true }
+      ],
+      counselors: [
+        { id: 'as', ini: 'AS', name: 'Ms. Andrea Santos', duty: true, sub: '', week: 14 },
+        { id: 'pr', ini: 'PR', name: 'Mr. Paolo Reyes', duty: true, sub: '', week: 17 },
+        { id: 'bv', ini: 'BV', name: 'Ms. Bea Villanueva', duty: false, sub: 'cd', week: 0 },
+        { id: 'cd', ini: 'CD', name: 'Ms. Carla Dizon', duty: true, sub: '', week: 11 }
+      ],
+      mapping: { CCS: 'as', CITHM: 'as', CBA: 'pr', COE: 'pr', CAS: 'bv', CON: 'bv' },
+      services: [
+        { id: 'c', name: 'Counseling', kind: 'One-on-one · face-to-face or online', len: '60 min', cap: 1, open: true },
+        { id: 't', name: 'Psychological testing', kind: 'Batch · seat-based', len: '2 h', cap: 40, open: true },
+        { id: 'x', name: 'Clearance exit interview', kind: 'One-on-one', len: '30 min', cap: 1, open: true },
+        { id: 's', name: 'Seminars', kind: 'Seat-based · confirmed right away', len: 'Varies', cap: 40, open: true }
+      ],
+      batches: [{ when: 'Thu, Nov 19 · 9:00 AM', taken: 28, cap: 40 }, { when: 'Thu, Nov 19 · 1:00 PM', taken: 19, cap: 40 }, { when: 'Thu, Nov 26 · 9:00 AM', taken: 6, cap: 40 }],
+      news: [
+        { title: 'GTC is closed on Monday, Nov 30 (Bonifacio Day)', cat: 'Office', when: 'Published Nov 6', pinned: true, live: true },
+        { title: 'Psychological testing for first-years: Nov 19', cat: 'Testing', when: 'Published Nov 9', live: true },
+        { title: 'Stress Less seminar seats are now open', cat: 'Seminars', when: 'Published Nov 8', live: true },
+        { title: 'December graduates: request clearance by Dec 4', cat: 'Clearance', when: 'Published Nov 4', live: true }
+      ],
+      log: [
+        { t: 'Today 9:12 AM', who: 'Ms. Andrea Santos', what: 'Approved request GTC-2026-0119', kind: 'Requests' },
+        { t: 'Today 8:40 AM', who: 'GTC Admin', what: 'Set Ms. Bea Villanueva on leave · substitute Ms. Carla Dizon', kind: 'Settings' },
+        { t: 'Yesterday 4:55 PM', who: 'Mr. Paolo Reyes', what: 'Blocked Fri 3:00–5:00 PM (faculty meeting)', kind: 'Settings' },
+        { t: 'Yesterday 2:10 PM', who: 'GTC Admin', what: 'Published “Psychological testing for first-years: Nov 19”', kind: 'Announcements' },
+        { t: 'Nov 9, 11:02 AM', who: 'GTC Admin', what: 'Deactivated account mark.aquino@example.edu', kind: 'Accounts' },
+        { t: 'Nov 9, 10:30 AM', who: 'Ms. Carla Dizon', what: 'Declined request GTC-2026-0098 · suggested a new time', kind: 'Requests' }
+      ]
+    };
+  }
+  renderVals() {
+    var d = this.state && this.state.data ? this.state.data : this.seed();
+    var s = Object.assign({ theme: 'light', tab: 'overview', hw: -1, hb: -1, table: false, aq: '', role: 'All', adding: false, na: { name: '', email: '', role: 'Student', col: 'CCS' }, draft: { title: '', cat: 'Office', body: '', pinned: false, banner: false }, logf: 'All', toast: false, toastText: '', fresh: null }, this.state || {});
+    var save = (patch, msg, logEntry) => {
+      var nd = Object.assign({}, d, patch);
+      if (logEntry) nd.log = [Object.assign({ t: 'Just now', who: 'GTC Admin', fresh: true }, logEntry)].concat(d.log.map((l) => Object.assign({}, l, { fresh: false })));
+      this.setState({ data: nd, toast: !!msg, toastText: msg || '' });
+      clearTimeout(this._toast);
+      if (msg) this._toast = setTimeout(() => this.setState({ toast: false }), 3500);
+    };
+    var TABS = [
+      ['overview', 'Overview', 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z'],
+      ['accounts', 'Accounts', 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5'],
+      ['counselors', 'Counselors', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+      ['services', 'Services & slots', 'M3 5h18v16H3zM8 3v4M16 3v4M3 10h18'],
+      ['news', 'Announcements', 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'],
+      ['audit', 'Activity log', 'M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5']
+    ];
+    var gaps = Object.keys(d.mapping).filter((col) => { var c = d.counselors.find((x) => x.id === d.mapping[col]); return c && !c.duty && !c.sub; });
+    var tabs = TABS.map((t) => ({ name: t[1], icon: t[2], cls: s.tab === t[0] ? 'tab on' : 'tab', cur: s.tab === t[0] ? 'page' : 'false', hasCnt: t[0] === 'counselors' && gaps.length > 0, cnt: String(gaps.length), pick: () => this.setState({ tab: t[0], hw: -1 }) }));
+    // line chart
+    var W = [24, 31, 28, 40, 52, 47, 61, 58], L = ['Sep 21', 'Sep 28', 'Oct 5', 'Oct 12', 'Oct 19', 'Oct 26', 'Nov 2', 'Nov 9'];
+    var X = (i) => 70 + i * (500 / 7), Y = (v) => 190 - v * (160 / 60);
+    var pts = W.map((v, i) => ({ v: v, lab: L[i], l: (X(i) / 600 * 100).toFixed(2) + '%', t: (Y(v) / 230 * 100).toFixed(2) + '%', cls: s.hw === i ? 'ptb on' : 'ptb', hover: () => this.setState({ hw: i }) }));
+    var lineD = W.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    var areaD = lineD + ' L' + X(7).toFixed(1) + ' 190 L' + X(0).toFixed(1) + ' 190 Z';
+    var SV = [['Counseling', 148], ['Testing', 92], ['Clearance', 47], ['Seminars', 25]];
+    var svcBars = SV.map((b, i) => ({ name: b[0], v: b[1], w: Math.round(b[1] / 148 * 100) + '%', share: Math.round(b[1] / 312 * 100) + '%', on: s.hb === i, cls: s.hb === i ? 'hb hl' : 'hb', hover: () => this.setState({ hb: i }) }));
+    // accounts
+    var aq = (s.aq || '').toLowerCase();
+    var accounts = d.accounts.filter((u) => (s.role === 'All' || u.role === s.role) && (!aq || (u.name + ' ' + u.email).toLowerCase().indexOf(aq) >= 0)).map((u) => Object.assign({}, u, {
+      ini: u.name.replace(/^(Ms\.|Mr\.)\s/, '').split(' ').map((p) => p[0]).slice(0, 2).join(''), rid: 'role-' + u.id,
+      rowCls: s.fresh === u.id ? 'fresh' : '', swCls: u.active ? 'sw on' : 'sw', activeAria: u.active ? 'true' : 'false', statusText: u.active ? 'Active' : 'Deactivated',
+      toggle: () => save({ accounts: d.accounts.map((x) => (x.id === u.id ? Object.assign({}, x, { active: !x.active }) : x)) }, (u.active ? 'Deactivated ' : 'Reactivated ') + u.email, { what: (u.active ? 'Deactivated' : 'Reactivated') + ' account ' + u.email, kind: 'Accounts' }),
+      setRole: (e) => { var r = e.target.value; save({ accounts: d.accounts.map((x) => (x.id === u.id ? Object.assign({}, x, { role: r }) : x)) }, u.name + ' is now ' + r, { what: 'Changed role of ' + u.email + ' to ' + r, kind: 'Accounts' }); },
+      reset: () => save({}, 'Password reset link sent to ' + u.email + ' (demo)', { what: 'Sent password reset to ' + u.email, kind: 'Accounts' })
+    }));
+    var roleChips = ['All', 'Student', 'Counselor', 'Admin'].map((r) => ({ name: r === 'All' ? 'All roles' : r + 's', cls: s.role === r ? 'choice on' : 'choice', pressed: s.role === r ? 'true' : 'false', pick: () => this.setState({ role: r }) }));
+    var setNa = (k) => (e) => { var na = Object.assign({}, s.na); na[k] = e.target.value; this.setState({ na: na }); };
+    var naBad = !s.na.name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.na.email);
+    var naStaff = s.na.role === 'Counselor' || s.na.role === 'Admin';
+    var cf = s.cf || { pw: '', code: '' };
+    var cl = s.cl || { name: '', date: '', end: '', fil: '' };
+    var custom = []; try { custom = JSON.parse(window.localStorage.getItem('lyceocares.closures') || '[]') || []; } catch (e) { custom = []; }
+    var saveCl = (list) => { try { window.localStorage.setItem('lyceocares.closures', JSON.stringify(list)); } catch (e) {} };
+    var fmtD = (d) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(d + 'T12:00:00+08:00')); } catch (e) { return d; } };
+    var BUILT = [['2026-11-30', 'Bonifacio Day'], ['2026-12-08', 'Feast of the Immaculate Conception'], ['2026-12-21', 'LPU Christmas break (sample)', '2027-01-03'], ['2026-12-24', 'Christmas Eve'], ['2026-12-25', 'Christmas Day'], ['2026-12-30', 'Rizal Day'], ['2026-12-31', 'Last day of the year'], ['2027-01-01', "New Year's Day"], ['2027-02-06', 'Chinese New Year (movable)'], ['2027-03-25', 'Maundy Thursday (movable)'], ['2027-03-26', 'Good Friday (movable)']];
+    var closures = custom.map((c, i) => ({ name: c.en, when: fmtD(c.date) + (c.end ? ' – ' + fmtD(c.end) : ''), src: 'Added by GTC Admin', custom: true, sort: c.date, remove: () => { var nl = custom.filter((x, j) => j !== i); saveCl(nl); save({}, 'Removed closure ' + c.en, { what: 'Removed closure ' + c.en, kind: 'Settings' }); } }))
+      .concat(BUILT.map((b) => ({ name: b[1], when: fmtD(b[0]) + (b[2] ? ' – ' + fmtD(b[2]) : ''), src: b[1].indexOf('sample') >= 0 ? 'School calendar (sample)' : 'Philippine holiday', custom: false, sort: b[0], remove: null })))
+      .sort((a, b) => (a.sort < b.sort ? -1 : 1));
+    // counselors
+    var cname = (id) => { var c = d.counselors.find((x) => x.id === id); return c ? c.name : '—'; };
+    var counselors = d.counselors.map((c) => ({ ini: c.ini, name: c.name, week: c.week, sid: 'sub-' + c.id, onLeave: !c.duty, onDuty: c.duty, swCls: c.duty ? 'sw on' : 'sw', dutyAria: c.duty ? 'true' : 'false', dutyText: c.duty ? 'On duty' : 'On leave', sub: c.sub,
+      subOpts: d.counselors.filter((o) => o.id !== c.id && o.duty).map((o) => ({ id: o.id, name: o.name })),
+      toggle: () => save({ counselors: d.counselors.map((x) => (x.id === c.id ? Object.assign({}, x, { duty: !x.duty, sub: x.duty ? '' : '' }) : x)) }, c.name + (c.duty ? ' set on leave' : ' back on duty'), { what: (c.duty ? 'Set ' + c.name + ' on leave' : 'Set ' + c.name + ' back on duty'), kind: 'Settings' }),
+      setSub: (e) => { var v = e.target.value; save({ counselors: d.counselors.map((x) => (x.id === c.id ? Object.assign({}, x, { sub: v }) : x)) }, v ? cname(v) + ' will cover for ' + c.name : 'Substitute removed', { what: v ? 'Assigned ' + cname(v) + ' to cover ' + c.name : 'Removed substitute for ' + c.name, kind: 'Settings' }); } }));
+    var mapping = Object.keys(d.mapping).map((col) => {
+      var c = d.counselors.find((x) => x.id === d.mapping[col]);
+      var handled = !c ? '—' : (c.duty ? c.name : (c.sub ? cname(c.sub) + ' (covering)' : 'No one · needs a substitute'));
+      return { col: col, cid: d.mapping[col], mid: 'map-' + col, handled: handled, opts: d.counselors.map((o) => ({ id: o.id, name: o.name })),
+        set: (e) => { var v = e.target.value; var m = Object.assign({}, d.mapping); m[col] = v; save({ mapping: m }, col + ' is now assigned to ' + cname(v), { what: 'Assigned ' + col + ' to ' + cname(v), kind: 'Settings' }); } };
+    });
+    // services
+    var services = d.services.map((v) => Object.assign({}, v, { swCls: v.open ? 'sw on' : 'sw', openAria: v.open ? 'true' : 'false', openText: v.open ? 'Open' : 'Paused',
+      toggle: () => save({ services: d.services.map((x) => (x.id === v.id ? Object.assign({}, x, { open: !x.open }) : x)) }, v.name + (v.open ? ' paused' : ' open for booking'), { what: (v.open ? 'Paused' : 'Opened') + ' booking for ' + v.name, kind: 'Settings' }),
+      dec: () => { if (v.cap > 1) save({ services: d.services.map((x) => (x.id === v.id ? Object.assign({}, x, { cap: x.cap - 1 }) : x)) }); },
+      inc: () => save({ services: d.services.map((x) => (x.id === v.id ? Object.assign({}, x, { cap: x.cap + 1 }) : x)) }) }));
+    var batches = d.batches.map((b, i) => ({ when: b.when, taken: b.taken, cap: b.cap, left: b.cap - b.taken, pct: Math.round(b.taken / b.cap * 100) + '%', rowCls: b.fresh ? 'fresh' : '',
+      dec: () => { if (b.cap > b.taken) save({ batches: d.batches.map((x, j) => (j === i ? Object.assign({}, x, { cap: x.cap - 1 }) : x)) }); },
+      inc: () => save({ batches: d.batches.map((x, j) => (j === i ? Object.assign({}, x, { cap: x.cap + 1 }) : x)) }) }));
+    // announcements
+    var dr = s.draft;
+    var setD = (k) => (e) => { var nd = Object.assign({}, dr); nd[k] = e.target.value; this.setState({ draft: nd }); };
+    var news = d.news.map((n, i) => ({ title: n.title, cat: n.cat, when: n.when, rowCls: n.fresh ? 'fresh' : '', state: n.live ? (n.pinned ? 'Pinned' : 'Live') : 'Draft', pillCls: 'pill' + (n.live ? (n.pinned ? ' pin' : '') : ' draft'), action: n.live ? 'Unpublish' : 'Publish',
+      toggle: () => save({ news: d.news.map((x, j) => (j === i ? Object.assign({}, x, { live: !x.live, fresh: false }) : x)) }, (n.live ? 'Unpublished “' : 'Published “') + n.title + '”', { what: (n.live ? 'Unpublished “' : 'Published “') + n.title + '”', kind: 'Announcements' }) }));
+    // log
+    var logChips = ['All', 'Accounts', 'Requests', 'Settings', 'Announcements'].map((k) => ({ name: k, cls: s.logf === k ? 'choice on' : 'choice', pressed: s.logf === k ? 'true' : 'false', pick: () => this.setState({ logf: k }) }));
+    var log = d.log.filter((l) => s.logf === 'All' || l.kind === s.logf).map((l) => Object.assign({}, l, { cls: l.fresh ? 'fresh' : '' }));
+    var dark = s.theme === 'dark';
+    var titles = { overview: ['GTC at a', 'glance.'], accounts: ['Accounts', 'and roles.'], counselors: ['Counselors', 'and coverage.'], services: ['Services', 'and slots.'], news: ['Announcements', 'for Home.'], audit: ['Activity', 'log.'] };
+    var b0 = d.batches[0];
+    return {
+      rootCls: dark ? 'dark' : '', tabs,
+      pageTitle: titles[s.tab][0], pageEm: titles[s.tab][1],
+      dateText: new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()),
+      toggleTheme: () => { var th = dark ? 'light' : 'dark'; this.setState({ theme: th }); try { var all = JSON.parse(window.localStorage.getItem('lyceocares.prefs') || '{}') || {}; all.theme = th; window.localStorage.setItem('lyceocares.prefs', JSON.stringify(all)); } catch (e) {} },
+      themeIcon: dark ? 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+      isOverview: s.tab === 'overview', isAccounts: s.tab === 'accounts', isCounselors: s.tab === 'counselors', isServices: s.tab === 'services', isNews: s.tab === 'news', isAudit: s.tab === 'audit',
+      pts, lineD, areaD, hasHover: s.hw >= 0, hx: s.hw >= 0 ? X(s.hw).toFixed(1) : '0', xhOp: s.hw >= 0 ? 1 : 0, tipV: s.hw >= 0 ? W[s.hw] : '', tipL: s.hw >= 0 ? L[s.hw] : '',
+      tipLeft: s.hw >= 0 ? (X(s.hw) / 600 * 100).toFixed(1) + '%' : '0', tipTop: s.hw >= 0 ? (Y(W[s.hw]) / 230 * 100).toFixed(1) + '%' : '0',
+      clearHover: () => this.setState({ hw: -1 }), svcBars, clearBar: () => this.setState({ hb: -1 }),
+      showCharts: !s.table, showTable: s.table, toggleTable: () => this.setState({ table: !s.table }), tableBtn: s.table ? 'Show charts' : 'View as table',
+      batchPct: Math.round(b0.taken / b0.cap * 100) + '%',
+      coverageMsg: gaps.length ? gaps.join(' and ') + ' have no active counselor' : 'All colleges are covered today',
+      goServices: () => this.setState({ tab: 'services' }), goCounselors: () => this.setState({ tab: 'counselors' }),
+      aq: s.aq, setAq: (e) => this.setState({ aq: e.target.value }), roleChips, accounts, noAccounts: accounts.length === 0,
+      adding: s.adding, toggleAdd: () => this.setState({ adding: !s.adding }), na: s.na, naBad,
+      naStaff, createLabel: naStaff ? 'Create secure invite' : 'Create', naRoleLower: String(s.na.role || '').toLowerCase(),
+      confirmStaff: !!s.confirmStaff, cf, cfBad: !cf.pw || !/^[0-9]{6}$/.test(cf.code || ''), stop: (e) => e.stopPropagation(),
+      setCfPw: (e) => this.setState({ cf: Object.assign({}, cf, { pw: e.target.value }) }), setCfCode: (e) => this.setState({ cf: Object.assign({}, cf, { code: String(e.target.value || '').replace(/[^0-9]/g, '').slice(0, 6) }) }),
+      cancelStaff: () => this.setState({ confirmStaff: false, cf: { pw: '', code: '' } }),
+      confirmCreate: () => { var id = 'u' + Date.now(); var tok = Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 6).toUpperCase()).join('-'); var na = s.na; this.setState({ confirmStaff: false, cf: { pw: '', code: '' }, adding: false, na: { name: '', email: '', role: 'Student', col: 'CCS' }, fresh: id, role: 'All', aq: '', invite: { email: na.email.trim(), role: na.role, link: 'https://lyceocares.example/invite/' + tok } }); save({ accounts: [{ id: id, name: na.name.trim(), email: na.email.trim(), role: na.role, col: na.col, last: 'Invite sent', active: true }].concat(d.accounts) }, 'Secure invite created for ' + na.email.trim(), { what: 'Created ' + na.role.toLowerCase() + ' account ' + na.email.trim() + ' (re-authenticated, 2-step required, invite expires in 24h)', kind: 'Accounts' }); },
+      hasInvite: !!s.invite, invite: s.invite || { email: '', role: '', link: '' }, closeInvite: () => this.setState({ invite: null }),
+      cl, closures, clBad: !cl.name.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(cl.date || '') || (!!cl.end && cl.end < cl.date),
+      setClName: (e) => this.setState({ cl: Object.assign({}, cl, { name: e.target.value }) }), setClDate: (e) => this.setState({ cl: Object.assign({}, cl, { date: e.target.value }) }), setClEnd: (e) => this.setState({ cl: Object.assign({}, cl, { end: e.target.value }) }), setClFil: (e) => this.setState({ cl: Object.assign({}, cl, { fil: e.target.value }) }),
+      addClosure: () => { var item = { date: cl.date, en: cl.name.trim(), fil: (cl.fil || '').trim() || cl.name.trim() }; if (cl.end) item.end = cl.end; saveCl(custom.concat([item])); this.setState({ cl: { name: '', date: '', end: '', fil: '' } }); save({}, 'Closure added: ' + item.en, { what: 'Added closure ' + item.en + ' (' + item.date + ')', kind: 'Settings' }); },
+      setNaName: setNa('name'), setNaEmail: setNa('email'), setNaRole: setNa('role'), setNaCol: setNa('col'),
+      addAccount: () => { if (naStaff) { this.setState({ confirmStaff: true }); return; } var id = 'u' + Date.now(); this.setState({ adding: false, na: { name: '', email: '', role: 'Student', col: 'CCS' }, fresh: id, role: 'All', aq: '' }); save({ accounts: [{ id: id, name: s.na.name.trim(), email: s.na.email.trim(), role: s.na.role, col: s.na.col, last: 'Never', active: true }].concat(d.accounts) }, 'Account created for ' + s.na.email.trim(), { what: 'Created ' + s.na.role.toLowerCase() + ' account ' + s.na.email.trim(), kind: 'Accounts' }); },
+      counselors, mapping, hasGap: gaps.length > 0, noGap: gaps.length === 0, gapText: gaps.join(' and ') + (gaps.length > 1 ? ' have' : ' has') + ' no active counselor. Choose a substitute below so students can still book.',
+      services, batches,
+      addBatch: () => save({ batches: d.batches.concat([{ when: 'Thu, Dec 3 · 9:00 AM', taken: 0, cap: 40, fresh: true }]) }, 'New testing batch opened for Dec 3', { what: 'Opened testing batch Thu, Dec 3 · 9:00 AM', kind: 'Settings' }),
+      draft: dr, setDTitle: setD('title'), setDCat: setD('cat'), setDBody: setD('body'),
+      pinCls: dr.pinned ? 'sw on' : 'sw', pinAria: dr.pinned ? 'true' : 'false', togglePin: () => this.setState({ draft: Object.assign({}, dr, { pinned: !dr.pinned }) }),
+      bannerCls: dr.banner ? 'sw on' : 'sw', bannerAria: dr.banner ? 'true' : 'false', toggleBanner: () => this.setState({ draft: Object.assign({}, dr, { banner: !dr.banner }) }),
+      prevCls: 'prevcard ' + (dr.pinned ? 'pinned' : 'plain'), pinTag: dr.pinned ? ' · Important' : '',
+      prevTitle: dr.title || 'Your title appears here', prevBody: dr.body || 'Write a short, friendly message. Students read this on the Home page.',
+      draftBad: !dr.title.trim() || !dr.body.trim(),
+      publish: () => { var t = dr.title.trim(); this.setState({ draft: { title: '', cat: 'Office', body: '', pinned: false, banner: false } }); save({ news: [{ title: t, cat: dr.cat, when: 'Published just now', pinned: dr.pinned, live: true, fresh: true }].concat(d.news.map((n) => Object.assign({}, n, { fresh: false }))) }, 'Published “' + t + '” to Home', { what: 'Published “' + t + '”' + (dr.pinned ? ' (pinned)' : ''), kind: 'Announcements' }); },
+      news, logChips, log,
+      toast: s.toast, toastText: s.toastText
+    };
+  }
+}
+</script>
+</body>
+</html>

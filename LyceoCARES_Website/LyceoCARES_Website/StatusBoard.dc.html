@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LyceoCARES · StatusBoard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F0E6}
+a{color:#2F5947}a:hover{color:#1F3D31}
+.sb{--cream:#F6F0E6;--paper:#FFFCF7;--sage:#A9C3A4;--leaf:#6F9B73;--forest:#2F5947;--deep:#1F3D31;--honey:#EBD08E;--mist:#DCE8D7;--muted:#55675C;--line:rgba(47,89,71,.2);--rowbg:transparent;min-height:100vh;background:var(--cream);color:var(--forest);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.55;transition:background .5s ease,color .5s ease}
+.sb *{box-sizing:border-box}
+.sb :focus-visible{outline:3px solid #C9A040;outline-offset:3px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 48px}
+@keyframes gradshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+/* top */
+.hdr{position:relative;background:var(--forest);color:var(--paper);overflow:hidden;padding-bottom:150px}
+.top{position:relative;z-index:3;display:flex;align-items:center;gap:12px;padding:20px 40px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--paper)}
+.brand:hover{color:#FFF}
+.logo-mark{width:42px;height:42px;border-radius:14px;background:#A9C3A4;display:flex;align-items:center;justify-content:center;flex:none}
+.morph{fill:#1F3D31;animation:morph 9s ease-in-out infinite}
+@keyframes morph{0%,38%{d:path("M24 7 C33 12 39 21 36 31 C34 38 29 41 24 43 C19 41 14 38 12 31 C9 21 15 12 24 7 Z")}50%,88%{d:path("M24 15 C28 7 40 8 40 18 C40 27 30 34 24 41 C18 34 8 27 8 18 C8 8 20 7 24 15 Z")}100%{d:path("M24 7 C33 12 39 21 36 31 C34 38 29 41 24 43 C19 41 14 38 12 31 C9 21 15 12 24 7 Z")}}
+.brand b{font-family:Lora,serif;font-weight:600;font-size:21px;display:block;line-height:1.05}
+.brand small{font-size:11.5px;color:#B9CDB5}
+.grow{flex:1}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,252,247,.25);background:rgba(255,252,247,.06);color:var(--paper);font:600 13.5px Inter,sans-serif;cursor:pointer;text-decoration:none;transition:background .2s ease,transform .2s ease}
+.tbtn:hover{background:rgba(255,252,247,.14);color:#FFF;transform:translateY(-1px)}
+.tbtn.honey{background:var(--honey);color:var(--deep);border-color:var(--honey)}
+.tbtn.honey:hover{background:linear-gradient(120deg,#EBD08E,#F7E6B8,#BFD6B9,#EBD08E);background-size:300% 300%;animation:gradshift 3.5s ease-in-out infinite;color:var(--deep)}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:170px;display:block;z-index:1}
+.hsun{animation:hsun 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hsun{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.hcloud{animation:drift 46s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
+.hero{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--honey)}
+.live{width:9px;height:9px;border-radius:50%;background:#7FD08C;box-shadow:0 0 0 0 rgba(127,208,140,.6);animation:pulse 2s ease-in-out infinite}
+.live.off{background:#D9B45A;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(127,208,140,.6)}70%{box-shadow:0 0 0 10px rgba(127,208,140,0)}100%{box-shadow:0 0 0 0 rgba(127,208,140,0)}}
+.hero h1{margin:12px 0 0;font-family:Lora,serif;font-weight:400;font-size:64px;line-height:1.02;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;color:var(--honey)}
+.hero p{margin:14px 0 0;color:#CFDCCB;max-width:520px;font-size:16px}
+.clock{justify-self:end;display:flex;align-items:center;gap:22px;background:rgba(255,252,247,.07);border:1px solid rgba(255,252,247,.16);border-radius:30px;padding:22px 26px;backdrop-filter:blur(10px)}
+.ringw{position:relative;width:110px;height:110px;flex:none}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rbg{fill:none;stroke:rgba(255,252,247,.14);stroke-width:6}
+.rfg{fill:none;stroke:var(--honey);stroke-width:6;stroke-linecap:round;stroke-dasharray:302;transition:stroke-dashoffset .9s linear}
+.ringw .catc{position:absolute;inset:18px;display:flex;align-items:center;justify-content:center}
+.ringw .catc svg{transform:none;width:64px;height:56px}
+.time{font-family:Lora,serif;font-size:56px;line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;gap:2px}
+.colon{animation:blinkc 1s steps(1) infinite}
+@keyframes blinkc{50%{opacity:.2}}
+.ampm{font-size:20px;margin-left:6px;color:var(--honey)}
+.cdate{color:#CFDCCB;font-size:14px;margin-top:6px}
+.ostat{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:rgba(255,252,247,.1);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+/* summary + preview */
+.summary{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px;border-top:1px solid rgba(255,252,247,.16)}
+.summary > div{padding:18px 20px 0 0}
+.summary > div + div{padding-left:20px;border-left:1px solid rgba(255,252,247,.16)}
+.summary small{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#B9CDB5}
+.summary b{display:block;font-family:Lora,serif;font-weight:500;font-size:34px;line-height:1.1;margin-top:4px}
+.summary b.pop{animation:numpop .5s cubic-bezier(.34,1.5,.5,1)}
+@keyframes numpop{from{transform:scale(.8);opacity:.4}to{transform:none;opacity:1}}
+.main{position:relative;z-index:3;margin-top:-90px}
+.panel{background:var(--cream);border-radius:30px 30px 0 0;padding:30px 34px 10px}
+.prev{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;border-radius:22px;background:var(--mist);margin-bottom:22px}
+.prev label{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.prev input[type=range]{flex:1 1 260px;accent-color:#2F5947;height:30px;cursor:pointer}
+.prev .val{font-family:Lora,serif;font-size:22px;min-width:96px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.chip.live-c{background:#D7EBD1;color:#1F3D31}
+.chip.prev-c{background:var(--honey);color:#1F3D31;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-forest{background:var(--forest);color:var(--paper)}
+.btn-forest:hover,.choice.on,.only.on i,.seg2 button.on{background:linear-gradient(120deg,#1F3D31,#4F7A58,#7FA882,#2F5947,#1F3D31);background-size:300% 300%;animation:gradshift 4s ease-in-out infinite;color:var(--paper)}
+.btn-line{background:transparent;border:1.5px solid var(--line);color:inherit}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.spin .ic{animation:spin .8s cubic-bezier(.4,0,.2,1)}
+.spin2 .ic{animation:spin2 .8s cubic-bezier(.4,0,.2,1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.updated{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.choice{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:8px 15px;min-height:44px;font:500 14px Inter,sans-serif;color:inherit;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.choice:hover{transform:translateY(-1px)}
+.choice.on{border-color:transparent}
+.only{display:inline-flex;align-items:center;gap:10px;background:transparent;border:0;color:inherit;font:500 14px Inter,sans-serif;cursor:pointer;min-height:44px;margin-left:auto}
+.only i{width:42px;height:24px;border-radius:999px;background:rgba(47,89,71,.2);position:relative}
+.only i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFCF7;transition:transform .35s cubic-bezier(.34,1.3,.5,1)}
+.only.on i::after{transform:translateX(18px)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;align-items:start}
+.hours{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));font-size:11.5px;color:var(--muted);margin:0 0 6px}
+.hours span{border-left:1px solid var(--line);padding-left:4px}
+.board-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 140px;gap:20px;padding:14px 0 4px;align-items:end;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 140px;gap:20px;align-items:center;padding:18px 0;border-top:1.5px solid var(--line);animation:rowin .5s cubic-bezier(.33,0,.2,1) both}
+@keyframes rowin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.who{display:flex;gap:14px;align-items:center;min-width:0}
+.av{position:relative;width:62px;height:62px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--mist)}
+.av svg{width:52px;height:46px;overflow:visible}
+.av .dot{position:absolute;right:0;bottom:2px;width:16px;height:16px;border-radius:50%;border:3px solid var(--cream)}
+.fe{fill:none;stroke:#33679E;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fm{fill:none;stroke:#C98A82;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fx{fill:none;stroke:#2F5947;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st-avail .face{animation:wave 2.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(0)}}
+.st-busy .fx{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.st-off .fx,.st-leave .fx{animation:zz 2.4s ease-in-out infinite;stroke:#6F9B73}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-10px)}}
+.st-lunch .fx{stroke:#C9A040}
+.who b{display:block;font-size:16px;font-weight:600}
+.who small{display:block;font-size:13px;color:var(--muted)}
+.cover{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:600;background:var(--honey);color:#1F3D31;border-radius:999px;padding:2px 9px}
+.slabel{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:8px}
+.slabel i{width:10px;height:10px;border-radius:50%;display:block}
+.i-avail{background:#4F8A5B;box-shadow:0 0 0 3px rgba(79,138,91,.2);animation:pulse 2s ease-in-out infinite}
+.i-busy{background:#C9A040}
+.i-lunch{background:#E2B95A}
+.i-off,.i-leave{background:transparent;border:2px solid #8B8576}
+.tl{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;height:26px}
+.tl span{border-radius:7px;transition:background .5s ease}
+.s-free{background:rgba(111,155,115,.18)}
+.s-busy{background:#2F5947}
+.s-lunch{background:repeating-linear-gradient(135deg,#EBD08E 0 5px,#F4E2B3 5px 10px)}
+.s-leave{background:repeating-linear-gradient(135deg,rgba(139,133,118,.35) 0 5px,rgba(139,133,118,.12) 5px 10px)}
+.s-past{opacity:.45}
+.now{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:3px;background:#C9A040;transition:left .8s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 3px rgba(201,160,64,.25)}
+.now::before{content:"";position:absolute;top:-6px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#C9A040}
+.next{font-size:13px;color:var(--muted);margin-top:8px}
+.next b{color:var(--forest);font-weight:600}
+.act{display:flex;justify-content:flex-end}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);padding:14px 0 6px;border-top:1.5px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;height:12px;border-radius:4px;display:block}
+.empty{display:flex;align-items:center;gap:14px;padding:30px 0;border-top:1.5px solid var(--line);font-family:Lora,serif;font-style:italic;font-size:18px;color:var(--muted)}
+/* side tiles */
+.side{display:flex;flex-direction:column;gap:14px}
+.tile{border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:transform .25s ease}
+.tile:hover{transform:translateY(-3px)}
+.tile small{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.85}
+.tile b{font-family:Lora,serif;font-weight:500;font-size:28px;line-height:1.1}
+.tile span{font-size:13.5px}
+.tile .bar{height:7px;border-radius:999px;background:rgba(31,61,49,.15);overflow:hidden;margin-top:4px}
+.tile .bar i{display:block;height:100%;border-radius:999px;background:var(--deep);transition:width .8s ease}
+.t1{background:var(--deep);color:var(--paper)}
+.t1 .bar{background:rgba(255,252,247,.15)}.t1 .bar i{background:var(--honey)}
+.t2{background:var(--sage);color:var(--deep)}
+.t3{background:var(--honey);color:var(--deep)}
+.t4{background:var(--mist);color:var(--deep)}
+.note{font-size:12.5px;color:var(--muted);padding:26px 0 40px}
+/* dark */
+.dark{--cream:#13221B;--mist:#1F372C;--muted:#A9BBA6;--line:rgba(255,252,247,.14);color:#DDE7DA}
+.dark .hdr{background:#0F1C16}
+.dark .next b{color:#DDE7DA}
+.dark .only i{background:rgba(255,252,247,.2)}
+.dark .t2{background:#2E4A3B;color:#E6EDE3}
+.dark .t3{background:#4A4128;color:#F3E7C4}
+.dark .t4{background:#1F372C;color:#E6EDE3}
+.dark .t2 .bar,.dark .t3 .bar,.dark .t4 .bar{background:rgba(255,252,247,.15)}
+.dark .t2 .bar i,.dark .t3 .bar i,.dark .t4 .bar i{background:var(--honey)}
+.dark .s-busy{background:#A9C3A4}
+.dark .hgrass{fill:#13221B}
+.z1 .page{zoom:1.1}.z2 .page{zoom:1.22}
+@media (prefers-reduced-motion: reduce){.sb *,.sb *::before,.sb *::after{animation:none!important;transition:none!important}}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.clock{justify-self:start}}
+@media (max-width:760px){
+.wrap{padding:0 16px}.top{padding:14px 16px}.top .hide-sm{display:none}
+.hero h1{font-size:38px}.time{font-size:40px}.ringw{width:84px;height:84px}.ringw .catc svg{width:48px;height:42px}
+.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.summary > div:nth-child(3){border-left:0;padding-left:0}.summary b{font-size:26px}
+.panel{padding:22px 16px 10px}
+.board-head{display:none}
+.crow{grid-template-columns:minmax(0,1fr);gap:12px}
+.act{justify-content:flex-start}
+.only{margin-left:0}
+.side{grid-template-columns:minmax(0,1fr)}
+}
+
+/* interpolated text always looks like its parent (fixes tiny numbers in stat cards) */
+span.sc-interp{font-size:inherit!important;color:inherit!important;opacity:1!important;letter-spacing:inherit!important;text-transform:inherit!important;font-weight:inherit!important;font-family:inherit!important;font-style:inherit!important;line-height:inherit!important;position:static!important;animation:none!important;transform:none!important;display:inline!important;margin:0!important;padding:0!important}
+.stunote .lock{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:8px}
+/* ===== galaxy hover (experimental copy) ===== */
+.gxh{isolation:isolate}
+.gx{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .5s ease;background:radial-gradient(55% 45% at 25% 25%,rgba(190,172,240,.4),transparent 70%),radial-gradient(45% 40% at 80% 75%,rgba(235,208,142,.36),transparent 70%),radial-gradient(40% 35% at 60% 20%,rgba(150,196,220,.3),transparent 70%)}
+.gx::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 28% 64%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 41% 38%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 57% 15%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 63% 58%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 79% 30%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 88% 72%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 18% 46%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 70% 88%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 94% 8%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 35% 90%,#fff 60%,transparent 61%),radial-gradient(1.4px 1.4px at 48% 52%,#fff 60%,transparent 61%);opacity:.4;animation:gxdots 2.6s ease-in-out infinite alternate;animation-play-state:paused}
+.gxh:hover > .gx,.gxh:focus-visible > .gx,.gxh:focus-within > .gx{opacity:1}
+.gxh:hover .gx::before,.gxh:focus-within .gx::before{animation-play-state:running}
+@keyframes gxdots{from{opacity:.35}to{opacity:1}}
+.gx i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);transform:scale(0);opacity:0}
+.gx i svg{width:100%;height:100%;display:block;fill:#FFF6DE;filter:drop-shadow(0 0 4px rgba(255,236,180,.95)) drop-shadow(0 0 1px rgba(31,61,49,.5))}
+.gx i:nth-of-type(3n) svg{fill:#EBD08E}
+.gx i:nth-of-type(3n+1) svg{fill:#E4DAFB}
+.gx i:nth-of-type(4n) svg{fill:#F6D2CB}
+.gxh:hover .gx i,.gxh:focus-within .gx i{animation:gxpop .55s cubic-bezier(.34,1.6,.5,1) var(--d) forwards,gxtw 2.4s ease-in-out calc(var(--d) + .55s) infinite}
+@keyframes gxpop{to{transform:scale(1) rotate(15deg);opacity:1}}
+@keyframes gxtw{0%,100%{transform:scale(1) rotate(15deg);opacity:1}50%{transform:scale(.55) rotate(-12deg);opacity:.55}}
+.gx-shoot{position:absolute;left:-12%;top:16%;width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,246,222,0),#FFF6DE);opacity:0;transform:rotate(14deg)}
+.gxh:hover .gx-shoot,.gxh:focus-within .gx-shoot{animation:gxshoot 3s ease-in .45s infinite}
+@keyframes gxshoot{0%{opacity:0;translate:0 0}8%{opacity:1}40%{opacity:0;translate:440px 110px}100%{opacity:0;translate:440px 110px}}
+.arch .gx{z-index:1}.arch .arch-cap{z-index:2}
+.tile{position:relative;overflow:hidden}
+.still .gxh:hover .gx i{transform:scale(1);opacity:1}
+@media (prefers-reduced-motion: reduce){.gxh:hover .gx i,.gxh:focus-within .gx i{transform:scale(1)!important;opacity:1!important}}
+</style>
+</helmet>
+<div class="sb {{rootCls}}" lang="{{t.code}}">
+<div class="page">
+<header class="hdr">
+<svg class="hills" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+<circle class="hsun" cx="1180" cy="70" r="40" fill="{{sunFill}}"></circle>
+<g class="hcloud"><ellipse cx="900" cy="50" rx="80" ry="14" fill="#FFFCF7" opacity="0.14"></ellipse><circle cx="880" cy="42" r="20" fill="#FFFCF7" opacity="0.14"></circle></g>
+<path d="M0 100 C180 70 360 86 560 76 C760 64 940 90 1140 80 C1280 72 1380 76 1440 80 L1440 170 L0 170 Z" fill="#3E6B56"></path>
+<path d="M0 128 C240 104 480 118 720 110 C960 102 1200 120 1440 108 L1440 170 L0 170 Z" fill="#6F9B73"></path>
+<path class="hgrass" d="M0 156 C360 142 840 162 1440 146 L1440 170 L0 170 Z" fill="#F6F0E6"></path>
+</svg>
+<div class="top">
+<a class="brand" href="Main.dc.html"><span class="logo-mark"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path class="morph" d="M24 7 C33 12 39 21 36 31 C34 38 29 41 24 43 C19 41 14 38 12 31 C9 21 15 12 24 7 Z"></path></svg></span><span><b>LyceoCARES</b><small>StatusBoard</small></span></a>
+<span class="grow"></span>
+<a class="tbtn hide-sm" href="Main.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>{{t.home}}</a>
+<button type="button" class="tbtn" onClick="{{toggleLang}}" aria-label="{{t.langAria}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"></path></svg>{{t.langBtn}}</button>
+<button type="button" class="tbtn" onClick="{{toggleTheme}}" aria-label="{{t.themeAria}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
+<button type="button" class="tbtn" onClick="{{cycleSize}}" aria-label="{{t.sizeAria}}">{{sizeLabel}}</button>
+<a class="tbtn honey" href="Main.dc.html#help"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span class="hide-sm">{{t.help}}</span></a>
+</div>
+<div class="wrap">
+<div class="hero">
+<div>
+<span class="eyebrow"><span class="{{liveCls}}"></span>{{liveText}}</span>
+<h1>{{t.h1a}} <em>{{t.h1em}}</em></h1>
+<p>{{t.lede}}</p>
+</div>
+<div class="clock" aria-live="off">
+<div class="ringw" aria-hidden="true">
+<svg viewBox="0 0 110 110"><circle class="rbg" cx="55" cy="55" r="48"></circle><circle class="rfg" cx="55" cy="55" r="48" style="stroke-dashoffset: {{ringOffset}}"></circle></svg>
+<span class="catc"><svg viewBox="0 0 60 52"><path d="M12 24 L15 6 L27 17 Z" fill="#FFFFFF"></path><path d="M48 24 L45 6 L33 17 Z" fill="#FFFFFF"></path><path d="M15 19 L16.5 11 L22 16 Z" fill="#F4C9C2"></path><path d="M45 19 L43.5 11 L38 16 Z" fill="#F4C9C2"></path><ellipse cx="30" cy="33" rx="22" ry="17" fill="#FFFFFF"></ellipse><path class="fe" d="{{clockEyes}}"></path><path d="M28 39 h4 l-2 2.4z" fill="#EFA59C"></path><ellipse cx="16" cy="39" rx="3.5" ry="2.2" fill="#F6D2CB"></ellipse><ellipse cx="44" cy="39" rx="3.5" ry="2.2" fill="#F6D2CB"></ellipse></svg></span>
+</div>
+<div>
+<div class="time" role="timer" aria-label="{{timeAria}}"><span>{{hh}}</span><span class="colon">:</span><span>{{mm}}</span><span class="ampm">{{ampm}}</span></div>
+<div class="cdate">{{dateText}}</div>
+<span class="ostat"><span class="{{ostatDot}}"></span>{{office}}</span>
+</div>
+</div>
+</div>
+<div class="summary">
+<div><small>{{t.availNow}}</small><b class="{{popCls}}">{{availCount}}</b></div>
+<div><small>{{t.inSession}}</small><b class="{{popCls}}">{{busyCount}}</b></div>
+<div><small>{{t.slotsLeft}}</small><b class="{{popCls}}">{{slotsLeft}}</b></div>
+<div><small>{{t.nextOpen}}</small><b class="{{popCls}}">{{nextOpen}}</b></div>
+</div>
+</div>
+</header>
+
+<main class="main">
+<div class="wrap">
+<div class="panel">
+<div class="prev">
+<label for="sb-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{t.preview}}</label>
+<input id="sb-time" type="range" min="7" max="18" step="0.5" value="{{sliderVal}}" onChange="{{onSlide}}" aria-valuetext="{{sliderText}}">
+<span class="val">{{sliderText}}</span>
+<sc-if value="{{isLive}}" hint-placeholder-val="{{ true }}"><span class="chip live-c"><span class="live"></span>{{t.liveChip}}</span></sc-if>
+<sc-if value="{{isPreview}}" hint-placeholder-val="{{ false }}"><span class="chip prev-c">{{t.previewChip}}</span><button type="button" class="btn btn-forest" onClick="{{goLive}}">{{t.backLive}}</button></sc-if>
+<span class="grow"></span>
+<span class="updated">{{updatedText}}</span>
+<button type="button" class="{{refreshCls}}" onClick="{{refresh}}" aria-label="{{t.refresh}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>{{t.refresh}}</button>
+</div>
+
+<div class="filters" role="group" aria-label="{{t.filterAria}}">
+<sc-for list="{{colleges}}" as="c" hint-placeholder-count="7"><button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.name}}</button></sc-for>
+<button type="button" class="{{onlyCls}}" role="switch" aria-checked="{{onlyAria}}" onClick="{{toggleOnly}}"><i></i>{{t.onlyAvail}}</button>
+</div>
+
+<div class="layout">
+<section aria-label="{{t.counselors}}">
+<div class="board-head"><span>{{t.counselor}}</span><span><span class="hours"><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>1</span><span>2</span><span>3</span><span>4</span></span>{{t.todayTl}}</span><span style="text-align: right">{{t.action}}</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div class="crow {{r.stCls}}" style="animation-delay: {{r.delay}}">
+<div class="who">
+<span class="av" style="background: {{r.avBg}}"><svg viewBox="0 0 60 52" aria-hidden="true"><g class="face"><path d="M12 24 L15 6 L27 17 Z" fill="#FFFFFF"></path><path d="M48 24 L45 6 L33 17 Z" fill="#FFFFFF"></path><path d="M15 19 L16.5 11 L22 16 Z" fill="#F4C9C2"></path><path d="M45 19 L43.5 11 L38 16 Z" fill="#F4C9C2"></path><ellipse cx="30" cy="33" rx="22" ry="17" fill="#FFFFFF"></ellipse><ellipse cx="16" cy="39" rx="3.5" ry="2.2" fill="#F6D2CB"></ellipse><ellipse cx="44" cy="39" rx="3.5" ry="2.2" fill="#F6D2CB"></ellipse><path class="fe" d="{{r.eyes}}"></path><path class="fm" d="{{r.mouth}}"></path></g><path class="fx" d="{{r.extra}}"></path></svg><span class="dot {{r.dotCls}}"></span></span>
+<span style="min-width: 0"><b>{{r.name}}</b><small>{{r.cols}}</small><sc-if value="{{r.covering}}" hint-placeholder-val="{{ false }}"><span class="cover">{{r.coverText}}</span></sc-if></span>
+</div>
+<div>
+<span class="slabel"><i class="{{r.dotCls}}"></i>{{r.status}}</span>
+<div class="tl" role="img" aria-label="{{r.tlAria}}"><sc-for list="{{r.segs}}" as="g" hint-placeholder-count="9"><span class="{{g.cls}}"></span></sc-for><sc-if value="{{showNow}}" hint-placeholder-val="{{ true }}"><span class="now" style="left: {{nowLeft}}"></span></sc-if></div>
+<div class="next">{{t.nextFree}} <b>{{r.next}}</b></div>
+</div>
+<div class="act">
+<sc-if value="{{r.canBook}}" hint-placeholder-val="{{ true }}"><a class="btn btn-forest" href="Booking.dc.html">{{t.book}}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></sc-if>
+<sc-if value="{{r.cannotBook}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-line" disabled="{{ true }}">{{t.unavailable}}</button></sc-if>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div class="empty"><svg viewBox="0 0 60 52" width="56" height="48" aria-hidden="true"><path d="M12 24 L15 6 L27 17 Z" fill="#FFFFFF"></path><path d="M48 24 L45 6 L33 17 Z" fill="#FFFFFF"></path><ellipse cx="30" cy="33" rx="22" ry="17" fill="#FFFFFF"></ellipse><path class="fe" d="M19 33 Q22 35 25 33 M35 33 Q38 35 41 33"></path></svg>{{t.emptyRows}}</div></sc-if>
+<div class="legend"><span><i class="s-busy"></i>{{t.lgBusy}}</span><span><i class="s-free"></i>{{t.lgFree}}</span><span><i class="s-lunch"></i>{{t.lgLunch}}</span><span><i class="s-leave"></i>{{t.lgLeave}}</span><span><i style="background: #C9A040; width: 4px"></i>{{t.lgNow}}</span></div>
+</section>
+
+<aside class="side" aria-label="{{t.services}}">
+<div class="tile t1 gxh"><span class="gx" aria-hidden="true"><b class="gx-shoot"></b><i style="--x: 8%; --y: 14%; --s: 16px; --d: 0s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 22%; --y: 62%; --s: 10px; --d: .08s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 38%; --y: 20%; --s: 13px; --d: .16s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 52%; --y: 78%; --s: 9px; --d: .24s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 66%; --y: 12%; --s: 18px; --d: .12s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 80%; --y: 48%; --s: 11px; --d: .2s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 90%; --y: 16%; --s: 9px; --d: .3s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 14%; --y: 86%; --s: 12px; --d: .36s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 72%; --y: 84%; --s: 14px; --d: .28s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i></span><small>Counseling</small><b>{{slotsLeft}} {{t.slotsWord}}</b><span>{{t.leftToday}}</span><span class="bar"><i style="width: {{slotsPct}}"></i></span></div>
+<div class="tile t2 gxh"><span class="gx" aria-hidden="true"><b class="gx-shoot"></b><i style="--x: 8%; --y: 14%; --s: 16px; --d: 0s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 22%; --y: 62%; --s: 10px; --d: .08s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 38%; --y: 20%; --s: 13px; --d: .16s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 52%; --y: 78%; --s: 9px; --d: .24s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 66%; --y: 12%; --s: 18px; --d: .12s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 80%; --y: 48%; --s: 11px; --d: .2s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 90%; --y: 16%; --s: 9px; --d: .3s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 14%; --y: 86%; --s: 12px; --d: .36s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 72%; --y: 84%; --s: 14px; --d: .28s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i></span><small>{{t.testing}}</small><b>{{t.testDate}}</b><span>{{t.testSeats}}</span><span class="bar"><i style="width: 70%"></i></span></div>
+<div class="tile t3 gxh"><span class="gx" aria-hidden="true"><b class="gx-shoot"></b><i style="--x: 8%; --y: 14%; --s: 16px; --d: 0s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 22%; --y: 62%; --s: 10px; --d: .08s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 38%; --y: 20%; --s: 13px; --d: .16s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 52%; --y: 78%; --s: 9px; --d: .24s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 66%; --y: 12%; --s: 18px; --d: .12s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 80%; --y: 48%; --s: 11px; --d: .2s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 90%; --y: 16%; --s: 9px; --d: .3s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 14%; --y: 86%; --s: 12px; --d: .36s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 72%; --y: 84%; --s: 14px; --d: .28s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i></span><small>Clearance</small><b>{{exitLeft}} {{t.slotsWord}}</b><span>{{t.exitToday}}</span></div>
+<div class="tile t4 gxh"><span class="gx" aria-hidden="true"><b class="gx-shoot"></b><i style="--x: 8%; --y: 14%; --s: 16px; --d: 0s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 22%; --y: 62%; --s: 10px; --d: .08s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 38%; --y: 20%; --s: 13px; --d: .16s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 52%; --y: 78%; --s: 9px; --d: .24s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 66%; --y: 12%; --s: 18px; --d: .12s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 80%; --y: 48%; --s: 11px; --d: .2s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 90%; --y: 16%; --s: 9px; --d: .3s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 14%; --y: 86%; --s: 12px; --d: .36s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i><i style="--x: 72%; --y: 84%; --s: 14px; --d: .28s"><svg viewBox="0 0 24 24"><path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"></path></svg></i></span><small>{{t.nextSeminar}}</small><b>{{t.semDate}}</b><span>Stress Less · {{t.semSeats}}</span><span class="bar"><i style="width: 55%"></i></span></div>
+</aside>
+</div>
+<p class="note">{{t.note}}</p>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"simulateTime":{"editor":"enum","options":["live","open","lunch","closed"],"default":"live"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    var prefs = {};
+    try { prefs = JSON.parse(window.localStorage.getItem('lyceocares.prefs') || '{}') || {}; } catch (e) { prefs = {}; }
+    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    this.setState({ prefs: prefs, sysDark: !!sysDark, updated: Date.now() });
+    this._tick = setInterval(() => this.setState({ now: Date.now() }), 1000);
+    this._auto = setInterval(() => this.setState({ updated: Date.now(), pops: ((this.state || {}).pops || 0) + 1 }), 30000);
+  }
+  componentWillUnmount() { clearInterval(this._tick); clearInterval(this._auto); }
+  setPref(k, v) {
+    var p = Object.assign({ lang: 'en', theme: 'light', size: 0 }, (this.state || {}).prefs || {});
+    p[k] = v;
+    this.setState({ prefs: p });
+    try { var all = JSON.parse(window.localStorage.getItem('lyceocares.prefs') || '{}') || {}; all[k] = v; window.localStorage.setItem('lyceocares.prefs', JSON.stringify(all)); } catch (e) {}
+  }
+  dict(lang) {
+    var en = {
+      code: 'en', home: 'Home', help: 'Need help now?', langBtn: 'Filipino', langAria: 'Switch language to Filipino', themeAria: 'Switch light or dark theme', sizeAria: 'Change text size',
+      h1a: "Who's around at the GTC", h1em: 'right now.', lede: 'Live counselor availability, today’s timeline and open slots, so you know before you go.',
+      live: 'Live', previewing: 'Preview', availNow: 'Available now', inSession: 'In session', slotsLeft: 'Open slots left today', nextOpen: 'Next open slot',
+      preview: 'Preview another time', liveChip: 'Live', previewChip: 'Previewing, not live', backLive: 'Back to live', refresh: 'Refresh', updatedNow: 'Updated just now', updatedAgo: 'Updated {n}s ago',
+      filterAria: 'Filter by college', all: 'All colleges', onlyAvail: 'Available only', counselors: 'Counselors', counselor: 'Counselor', todayTl: 'Today', action: 'Book',
+      nextFree: 'Next free slot:', book: 'Book', unavailable: 'Unavailable', emptyRows: 'No one matches right now. Try another college.',
+      lgBusy: 'Booked', lgFree: 'Open', lgLunch: 'Lunch', lgLeave: 'Leave', lgNow: 'Now',
+      services: 'Services today', slotsWord: 'slots', leftToday: 'Counseling slots still open today', testing: 'Psychological testing', testDate: 'Nov 19 · 9:00 AM', testSeats: '12 of 40 seats left', exitToday: 'Exit interview slots left today', nextSeminar: 'Next seminar', semDate: 'Nov 18 · 1:00 PM', semSeats: '18 seats left',
+      note: 'Sample data for the CSCN02C prototype. Counselor schedules are examples, not real GTC records.',
+      avail: 'Available', busyUntil: 'In session until {t}', lunch: 'Lunch break until 1:00 PM', off: 'Off duty', leave: 'On leave today', covering: 'Covering for Ms. Villanueva',
+      tomorrow: 'Next weekday, 8:00 AM', none: 'None today', now: 'Now', open: 'Office open', lunchO: 'Lunch break', closed: 'Office closed',
+      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    };
+    var fil = {
+      code: 'fil', home: 'Home', help: 'Kailangan ng tulong?', langBtn: 'English', langAria: 'Palitan ang wika sa English', themeAria: 'Palitan ang maliwanag o madilim na tema', sizeAria: 'Palitan ang laki ng teksto',
+      h1a: 'Sino ang nasa GTC', h1em: 'ngayon.', lede: 'Live na availability ng counselor, timeline ngayong araw at bakanteng oras, para alam mo bago ka pumunta.',
+      live: 'Live', previewing: 'Preview', availNow: 'Available ngayon', inSession: 'May sesyon', slotsLeft: 'Bakanteng oras ngayon', nextOpen: 'Susunod na bakante',
+      preview: 'Tingnan sa ibang oras', liveChip: 'Live', previewChip: 'Preview, hindi live', backLive: 'Bumalik sa live', refresh: 'I-refresh', updatedNow: 'Na-update ngayon lang', updatedAgo: 'Na-update {n}s ang nakalipas',
+      filterAria: 'Salain ayon sa kolehiyo', all: 'Lahat ng kolehiyo', onlyAvail: 'Available lang', counselors: 'Mga counselor', counselor: 'Counselor', todayTl: 'Ngayong araw', action: 'Mag-book',
+      nextFree: 'Susunod na bakante:', book: 'Mag-book', unavailable: 'Hindi available', emptyRows: 'Walang tugma ngayon. Subukan ang ibang kolehiyo.',
+      lgBusy: 'May booking', lgFree: 'Bakante', lgLunch: 'Tanghalian', lgLeave: 'Leave', lgNow: 'Ngayon',
+      services: 'Mga serbisyo ngayon', slotsWord: 'slot', leftToday: 'Bakanteng counseling slot ngayong araw', testing: 'Psychological testing', testDate: 'Nob 19 · 9:00 AM', testSeats: '12 sa 40 upuan na lang', exitToday: 'Bakanteng exit interview ngayong araw', nextSeminar: 'Susunod na seminar', semDate: 'Nob 18 · 1:00 PM', semSeats: '18 upuan na lang',
+      note: 'Sample data para sa CSCN02C prototype. Halimbawa lang ang mga iskedyul, hindi tunay na record ng GTC.',
+      avail: 'Available', busyUntil: 'May sesyon hanggang {t}', lunch: 'Tanghalian hanggang 1:00 PM', off: 'Wala sa duty', leave: 'Naka-leave ngayon', covering: 'Kapalit ni Ms. Villanueva',
+      tomorrow: 'Susunod na weekday, 8:00 AM', none: 'Wala na ngayon', now: 'Ngayon', open: 'Bukas ang opisina', lunchO: 'Tanghalian', closed: 'Sarado ang opisina',
+      days: ['Linggo', 'Lunes', 'Martes', 'Miyerkules', 'Huwebes', 'Biyernes', 'Sabado'], months: ['Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre']
+    };
+    return lang === 'fil' ? fil : en;
+  }
+  manila() {
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'short', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    var get = (k) => (parts.find((p) => p.type === k) || {}).value;
+    return { dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), h: parseInt(get('hour'), 10) % 24, m: parseInt(get('minute'), 10), sec: parseInt(get('second'), 10), month: parseInt(get('month'), 10), day: parseInt(get('day'), 10) };
+  }
+  renderVals() {
+    var s = Object.assign({ prefs: {}, college: 'all', only: false, preview: null, spins: 0, pops: 0, updated: Date.now() }, this.state || {});
+    var P = Object.assign({ lang: 'en', theme: 'light', size: 0 }, s.prefs);
+    var t = this.dict(P.lang);
+    var dark = P.theme === 'dark' || (P.theme === 'auto' && s.sysDark);
+    var tm = this.manila();
+    var sim = this.props.simulateTime || 'live';
+    var isPreview = s.preview !== null;
+    var dow = tm.dow, hd = tm.h + tm.m / 60;
+    if (sim !== 'live') { dow = 3; hd = sim === 'open' ? 10.3 : (sim === 'lunch' ? 12.3 : 19); }
+    if (isPreview) { dow = 3; hd = s.preview; }
+    var weekday = dow >= 1 && dow <= 5;
+    var openNow = weekday && hd >= 8 && hd < 17;
+    var fmt = (x) => { var hh = Math.floor(x), mm = Math.round((x - hh) * 60); return (hh % 12 === 0 ? 12 : hh % 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (hh < 12 ? 'AM' : 'PM'); };
+    var C = [
+      { id: 'as', ini: 'AS', name: 'Ms. Andrea Santos, RGC', cols: ['CCS', 'CITHM'], sessions: [9, 10, 13, 15], bg: '#DCE8D7' },
+      { id: 'pr', ini: 'PR', name: 'Mr. Paolo Reyes, RPm', cols: ['CBA', 'COE'], sessions: [8, 10, 11, 14, 16], bg: '#F1E6CF' },
+      { id: 'bv', ini: 'BV', name: 'Ms. Bea Villanueva, RGC', cols: ['CAS', 'CON'], sessions: [], leave: true, bg: '#E6E1F0' },
+      { id: 'cd', ini: 'CD', name: 'Ms. Carla Dizon, RGC', cols: ['CAS', 'CON'], sessions: [9, 11, 14], covering: true, bg: '#D7E3EA' }
+    ];
+    var FACE = {
+      avail: { eyes: 'M22 31 v2.5 M38 31 v2.5', mouth: 'M25 38 Q30 43 35 38', extra: 'M50 22 l4 -6 M53 26 l6 -2' },
+      busy: { eyes: 'M19 32 h6 M35 32 h6', mouth: 'M27 39 h6', extra: 'M10 30 C10 8 50 8 50 30 M10 30 v5 M50 30 v5 M50 35 q0 6 -8 6' },
+      lunch: { eyes: 'M19 32 Q22 28 25 32 M35 32 Q38 28 41 32', mouth: 'M26 38 Q30 43 34 38 Z', extra: 'M44 44 h12 q0 7 -6 7 q-6 0 -6 -7' },
+      off: { eyes: 'M19 32 Q22 35 25 32 M35 32 Q38 35 41 32', mouth: 'M28 39 q2 1.5 4 0', extra: 'M48 10 h6 l-6 6 h6 M54 2 h4 l-4 4 h4' }
+    };
+    var rows = [];
+    var availCount = 0, busyCount = 0, slotsLeft = 0, nextOpenVal = null;
+    C.forEach((c) => {
+      var state, status, nextTxt;
+      var cur = Math.floor(hd);
+      if (c.leave) { state = 'leave'; status = t.leave; }
+      else if (!openNow) { state = 'off'; status = t.off; }
+      else if (hd >= 12 && hd < 13) { state = 'lunch'; status = t.lunch; }
+      else if (c.sessions.indexOf(cur) >= 0) { var end = cur + 1; while (c.sessions.indexOf(end) >= 0) end++; state = 'busy'; status = t.busyUntil.replace('{t}', fmt(end)); }
+      else { state = 'avail'; status = t.avail; }
+      var free = [];
+      if (!c.leave && weekday) { for (var h = Math.max(8, state === 'avail' ? cur : cur + 1); h < 17; h++) { if (h !== 12 && c.sessions.indexOf(h) < 0 && h > hd - 1) free.push(h); } }
+      if (state === 'avail' && free.length && free[0] === cur) { nextTxt = t.now; } else if (free.length) { nextTxt = fmt(free[0]); } else { nextTxt = c.leave ? '—' : t.tomorrow; }
+      var futureFree = free.filter((h) => h > hd || (state === 'avail' && h === cur));
+      if (!c.leave) slotsLeft += futureFree.length;
+      if (futureFree.length && (nextOpenVal === null || futureFree[0] < nextOpenVal)) nextOpenVal = futureFree[0];
+      if (state === 'avail') availCount++;
+      if (state === 'busy') busyCount++;
+      var segs = [];
+      for (var k = 8; k < 17; k++) {
+        var cls = c.leave ? 's-leave' : (k === 12 ? 's-lunch' : (c.sessions.indexOf(k) >= 0 ? 's-busy' : 's-free'));
+        if (weekday && k + 1 <= hd) cls += ' s-past';
+        segs.push({ cls: cls });
+      }
+      var f = FACE[state === 'leave' ? 'off' : state];
+      rows.push({ id: c.id, name: c.name, cols: c.cols.join(' · '), colList: c.cols, avBg: c.bg, eyes: f.eyes, mouth: f.mouth, extra: f.extra, stCls: 'st-' + state, dotCls: 'i-' + state, status: status, next: nextTxt, segs: segs,
+        tlAria: c.name + ': ' + c.sessions.length + ' ' + t.lgBusy, canBook: !c.leave, cannotBook: !!c.leave, covering: !!c.covering, coverText: t.covering, state: state });
+    });
+    var shownRows = rows.filter((r) => (s.college === 'all' || r.colList.indexOf(s.college) >= 0) && (!s.only || r.state === 'avail')).map((r, i) => Object.assign({}, r, { delay: (i * 0.08) + 's' }));
+    var colleges = ['all', 'CCS', 'CITHM', 'CBA', 'COE', 'CAS', 'CON'].map((k) => ({ name: k === 'all' ? t.all : k, cls: s.college === k ? 'choice on' : 'choice', pressed: s.college === k ? 'true' : 'false', pick: () => this.setState({ college: k }) }));
+    var hh12 = tm.h % 12 === 0 ? 12 : tm.h % 12;
+    var ago = Math.max(0, Math.round((Date.now() - s.updated) / 1000));
+    var office = !weekday || hd < 8 || hd >= 17 ? t.closed : (hd >= 12 && hd < 13 ? t.lunchO : t.open);
+    var sliderVal = isPreview ? s.preview : Math.min(18, Math.max(7, Math.round(hd * 2) / 2));
+    var clockEyes = openNow ? (busyCount && !availCount ? 'M19 32 h6 M35 32 h6' : 'M22 31 v2.5 M38 31 v2.5') : 'M19 32 Q22 35 25 32 M35 32 Q38 35 41 32';
+    var sizes = ['A', 'A+', 'A++'];
+    return {
+      t, rootCls: [dark ? 'dark' : '', P.size === 1 ? 'z1' : (P.size === 2 ? 'z2' : '')].join(' '),
+      sunFill: dark ? '#F6ECCF' : '#EBD08E',
+      toggleLang: () => this.setPref('lang', P.lang === 'fil' ? 'en' : 'fil'),
+      toggleTheme: () => this.setPref('theme', dark ? 'light' : 'dark'),
+      themeIcon: dark ? 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+      cycleSize: () => this.setPref('size', ((P.size || 0) + 1) % 3), sizeLabel: sizes[P.size || 0],
+      liveCls: isPreview ? 'live off' : 'live', liveText: 'StatusBoard · ' + (isPreview ? t.previewing : t.live),
+      hh: String(hh12), mm: (tm.m < 10 ? '0' : '') + tm.m, ampm: tm.h < 12 ? 'AM' : 'PM',
+      timeAria: hh12 + ':' + (tm.m < 10 ? '0' : '') + tm.m + ' ' + (tm.h < 12 ? 'AM' : 'PM'),
+      ringOffset: (302 * (1 - tm.sec / 60)).toFixed(1),
+      dateText: t.days[tm.dow] + ', ' + t.months[tm.month - 1] + ' ' + tm.day,
+      office, ostatDot: office === t.open ? 'live' : 'live off', clockEyes,
+      availCount: String(availCount), busyCount: String(busyCount), slotsLeft: String(slotsLeft), nextOpen: nextOpenVal === null ? (weekday && hd < 8 ? '8:00 AM' : t.tomorrow.split(',')[0]) : (nextOpenVal <= hd ? t.now : fmt(nextOpenVal)),
+      popCls: (s.pops + s.spins) % 2 ? 'pop' : '',
+      slotsPct: Math.min(100, Math.round(slotsLeft / 20 * 100)) + '%', exitLeft: String(openNow ? 3 : 0),
+      sliderVal, sliderText: fmt(sliderVal), isLive: !isPreview, isPreview,
+      onSlide: (e) => this.setState({ preview: parseFloat(e.target.value) }),
+      goLive: () => this.setState({ preview: null }),
+      updatedText: ago < 5 ? t.updatedNow : t.updatedAgo.replace('{n}', ago),
+      refreshCls: 'btn btn-line ' + (s.spins ? (s.spins % 2 ? 'spin' : 'spin2') : ''),
+      refresh: () => this.setState({ spins: s.spins + 1, updated: Date.now() }),
+      colleges, onlyCls: s.only ? 'only on' : 'only', onlyAria: s.only ? 'true' : 'false', toggleOnly: () => this.setState({ only: !s.only }),
+      rows: shownRows, noRows: shownRows.length === 0,
+      showNow: weekday && hd >= 8 && hd <= 17, nowLeft: (Math.min(1, Math.max(0, (hd - 8) / 9)) * 100).toFixed(2) + '%'
+    };
+  }
+}
+</script>
+</body>
+</html>
